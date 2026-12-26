@@ -6,12 +6,21 @@
     <CosmosKernelClass>sanCore.Kernel</CosmosKernelClass>
     <Nullable>disable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <NoWarn>$(NoWarn);COSMOS0001;COSMOS0002;COSMOS0003</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="Cosmos.Kernel" Version="3.0.105" />
     <PackageReference Include="Cosmos.Kernel.System" Version="3.0.105" />
     <PackageReference Include="Cosmos.Network.Http" Version="3.0.0" />
+  </ItemGroup>
+
+  <!-- The security tools need parts of Cosmos that are not public yet: raw packets, TCP states and the certificate check -->
+  <ItemGroup>
+    <PackageReference Include="Krafs.Publicizer" Version="2.3.2" PrivateAssets="all" />
+    <Publicize Include="Cosmos.Kernel.System" IncludeCompilerGeneratedMembers="false" IncludeVirtualMembers="false" />
+    <Publicize Include="Cosmos.Network.Http" IncludeCompilerGeneratedMembers="false" IncludeVirtualMembers="false" />
   </ItemGroup>
 
   <ItemGroup>

@@ -100,6 +100,7 @@ namespace sanCore.apps
         public override bool AllowClose()
         {
             ProgramCommands.StopIn(this);
+            SecurityCommands.StopIn(this);
             return true;
         }
 
@@ -115,6 +116,7 @@ namespace sanCore.apps
             if (ProgramCommands.IsStopKey(key))
             {
                 ProgramCommands.StopIn(this);
+                SecurityCommands.StopIn(this);
                 return;
             }
 
@@ -213,7 +215,7 @@ namespace sanCore.apps
             input = historyIndex < history.Count ? history[historyIndex] : "";
         }
 
-        private static Color ToColor(ConsoleColor color) => color switch
+        public static Color ToColor(ConsoleColor color) => color switch
         {
             ConsoleColor.Red or ConsoleColor.DarkRed => Color.FromArgb(240, 96, 100),
             ConsoleColor.Green or ConsoleColor.DarkGreen => Theme.Good,

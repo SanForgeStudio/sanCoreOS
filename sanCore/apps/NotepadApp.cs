@@ -30,6 +30,10 @@ namespace sanCore.apps
             {
                 Desktop.Current.Open(new NotepadApp(TextFile.Load(path), ""));
             }
+            catch (NotTextException)
+            {
+                HexApp.OpenFile(path);
+            }
             catch (Exception e)
             {
                 Desktop.Current.ShowToast(e.Message);

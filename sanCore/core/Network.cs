@@ -198,7 +198,8 @@ namespace sanCore.core
             return result == "" ? uri.Host + ".html" : result;
         }
 
-        private static string Explain(Exception error)
+        /// <summary>The actual reason behind an error, in one line.</summary>
+        public static string Explain(Exception error)
         {
             // The innermost exception holds the actual reason
             while (error.InnerException != null)

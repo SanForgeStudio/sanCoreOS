@@ -9,6 +9,13 @@ using System.Text;
 
 namespace sanCore.core
 {
+    public sealed class NotTextException : IOException
+    {
+        public NotTextException() : base("This is not a text file")
+        {
+        }
+    }
+
     /// <summary>A text file as the editors need it: with '\n' line ends, and a way back to how it was stored.</summary>
     public sealed class TextFile
     {
@@ -44,12 +51,12 @@ namespace sanCore.core
             }
             catch (ArgumentException)
             {
-                throw new IOException("This is not a text file");
+                throw new NotTextException();
             }
 
             if (text.Contains('\0'))
             {
-                throw new IOException("This is not a text file");
+                throw new NotTextException();
             }
 
             return new TextFile
