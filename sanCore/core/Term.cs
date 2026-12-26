@@ -31,6 +31,9 @@ namespace sanCore.core
         /// <summary>True while a command is waiting for the next line the user types.</summary>
         public static bool IsReading => pendingRead != null;
 
+        /// <summary>Where output goes now, for work that finishes after its command has returned.</summary>
+        public static ITermOutput Output => output;
+
         public static void UseConsole() => output = textConsole;
 
         public static void UseOutput(ITermOutput target) => output = target;
