@@ -4,156 +4,197 @@
  */
 
 using System;
-using System.Collections.Generic;
-using Sys = Cosmos.System;
 using System.IO;
-using sanCore;
 using sanCore.commands;
+using Sys = Cosmos.Kernel.System;
 
 namespace sanCore.core
 {
-    class Command
+    public static class Command
     {
-        public static void AcceptCmd()
-        {
-            Kernel kernel = new Kernel();
-            var input = Console.ReadLine();
-            CommandHistory.Add(input);
-            string cmd = input.Split(" ")[0];
+        /// <summary>What to print before the next line of input.</summary>
+        public static string Prompt => Term.IsReading || NoteManager.IsWriting()
+            ? "> "
+            : Directory.GetCurrentDirectory() + "> ";
 
-            // If writing, allow 'note stop' and 'note read', otherwise treat as note content
-            if (NoteManager.IsWriting())
+        /// <summary>Runs one line of input. A command that fails prints its error and never stops the OS.</summary>
+        public static void Execute(string input)
+        {
+            try
             {
-                if (input.StartsWith("note stop") || input.StartsWith("note read"))
+                if (Term.IsReading)
                 {
-                    // Fall through to switch-case to handle these commands
+                    Term.CompleteRead(input);
                 }
                 else
                 {
-                    NoteManager.WriteLine(input);
-                    return;
+                    Run(input);
                 }
             }
+            catch (Exception e)
+            {
+                Kernel.error(e.Message);
+            }
+            finally
+            {
+                Term.ResetColor();
+            }
+        }
+
+        private static void Run(string input)
+        {
+            CommandHistory.Add(input);
+            string cmd = input.Split(" ")[0];
+
+            // While writing a note, every line except 'note stop' and 'note read' is note content
+            if (NoteManager.IsWriting() && !input.StartsWith("note stop") && !input.StartsWith("note read"))
+            {
+                NoteManager.WriteLine(input);
+                return;
+            }
+
+            string argument = input.Contains(' ') ? input.Substring(input.IndexOf(' ') + 1).Trim() : "";
 
             switch (cmd)
             {
-                case "shutdown": // Only shuts off the BIOS not Hardware.
+                case "shutdown":
                     Sys.Power.Shutdown();
                     break;
 
-                case "reboot": // does not work properly
+                case "reboot":
                     Sys.Power.Reboot();
                     break;
 
-                case "hello": // works
-                    Console.ForegroundColor = ConsoleColor.DarkMagenta;
-                    Console.WriteLine("Hello User! Thanks for using sanCore!");
+                case "gui":
+                    Kernel.DesktopRequested = true;
                     break;
 
-                
-                case "adminaccess": // works
+                case "hello":
+                    Term.ForegroundColor = ConsoleColor.DarkMagenta;
+                    Term.WriteLine("Hello User! Thanks for using sanCore!");
+                    break;
+
+                case "adminaccess":
                     Manager.AdminAccess();
                     break;
 
-
-                case "adminlogout": // works
+                case "adminlogout":
                     Manager.AdminLogout();
                     break;
-               
+
                 case "touch":
-                    var touchPath = input.Remove(0, input.IndexOf(' ') + 1);
-                    File.Create(touchPath);
+                    if (argument == "")
+                    {
+                        Kernel.error("No path in argument. Usage: touch 'path'");
+                        break;
+                    }
+
+                    File.Create(argument).Dispose();
                     break;
 
-                case "clock": // works
+                case "note":
+                    RunNote(argument);
+                    break;
+
+                case "clock":
                     ClockManager.ShowClock();
                     break;
 
-
-                case "clear": // works
-                    Console.Clear();
+                case "clear":
+                    Term.Clear();
                     break;
 
-                case "echo": // works
-                    var echoMsg = input.Remove(0, input.IndexOf(' ') + 1);
-                    Console.WriteLine(echoMsg);
+                case "echo":
+                    Term.WriteLine(argument);
                     break;
 
-                case "syscheck": // works
+                case "syscheck":
                     HardwareProfiler.RunSystemCheck();
                     break;
 
-                case "cd": // works but needs way to exit cd mode
-                    if (input.Contains(" "))
-                    {
-                        if (!input.EndsWith(" "))
-                        {
-                            var targetDir = input.Split(" ")[1];
-                            cd.changedir(targetDir);
-                        }
-                        else
-                        {
-                            Kernel.error("No path in argument. Usage: cd 'path'");
-                        }
-                    }
-                    else
-                    {
-                        Directory.SetCurrentDirectory("0:\\");
-                    }
+                case "devices":
+                    HardwareProfiler.ListDevices();
                     break;
 
+                case "cd":
+                    cd.changedir(argument);
+                    break;
 
-                case "author": // works
-                    Console.WriteLine("");
-                    Console.WriteLine("--------------");
-                    Console.WriteLine("Made By: Sander Kerkhoff");
-                    Console.WriteLine("--------------");
-                    Console.WriteLine("");
+                case "author":
+                    Term.WriteLine();
+                    Term.WriteLine("--------------");
+                    Term.WriteLine("Made By: Sander Kerkhoff");
+                    Term.WriteLine("--------------");
+                    Term.WriteLine();
                     break;
 
                 case "help":
-                    Console.WriteLine("Available Commands:");
-                    Console.WriteLine("-------------------");
-                    Console.WriteLine("shutdown       - Turns off the computer.");
-                    Console.WriteLine("reboot         - Restarts the computer.");
-                    Console.WriteLine("hello          - Greets the user.");
-                    Console.WriteLine("adminaccess    - Enables admin mode.");
-                    Console.WriteLine("adminlogout    - Disables admin mode.");
-                    Console.WriteLine("touch (path)   - Creates a file at specified path.");
-                    Console.WriteLine("clock          - Displays current system clock.");
-                    Console.WriteLine("clear          - Clears the console.");
-                    Console.WriteLine("echo (text)    - Prints the text to the console.");
-                    Console.WriteLine("syscheck       - Runs system diagnostics.");
-                    Console.WriteLine("author         - Shows the author information.");
-                    Console.WriteLine("say (text)     - Makes the OS say something.");
-                    Console.WriteLine("uptime         - Shows system uptime.");
-                    Console.WriteLine("history        - Displays previously entered commands.");
-                    Console.WriteLine("cd             - Changes current directory to specified path.");
+                    Term.WriteLine("Available Commands:");
+                    Term.WriteLine("-------------------");
+                    Term.WriteLine("shutdown       - Turns off the computer.");
+                    Term.WriteLine("reboot         - Restarts the computer.");
+                    Term.WriteLine("gui            - Opens the desktop from text mode.");
+                    Term.WriteLine("devices        - Lists the hardware sanCore found, USB included.");
+                    Term.WriteLine("syscheck       - Runs system diagnostics.");
+                    Term.WriteLine("hello          - Greets the user.");
+                    Term.WriteLine("adminaccess    - Enables admin mode.");
+                    Term.WriteLine("adminlogout    - Disables admin mode.");
+                    Term.WriteLine("touch (path)   - Creates a file at specified path.");
+                    Term.WriteLine("note create (name), note stop, note read (name)");
+                    Term.WriteLine("               - Writes, saves and shows a note.");
+                    Term.WriteLine("cd (path)      - Changes current directory to specified path.");
+                    Term.WriteLine("clock          - Displays current system clock.");
+                    Term.WriteLine("uptime         - Shows system uptime.");
+                    Term.WriteLine("history        - Displays previously entered commands.");
+                    Term.WriteLine("clear          - Clears the console.");
+                    Term.WriteLine("echo (text)    - Prints the text to the console.");
+                    Term.WriteLine("say (text)     - Makes the OS say something.");
+                    Term.WriteLine("author         - Shows the author information.");
                     break;
 
-
-                case "say": // works
-                    string sayMsg = input.Remove(0, input.IndexOf(' ') + 1);
-                    Console.ForegroundColor = ConsoleColor.Cyan;
-                    Console.WriteLine($"sanCore says: \"{sayMsg}\"");
-                    Console.ResetColor();
+                case "say":
+                    Term.ForegroundColor = ConsoleColor.Cyan;
+                    Term.WriteLine($"sanCore says: \"{argument}\"");
                     break;
 
-                case "uptime": // works
-                    Console.WriteLine("System uptime: " + Kernel.GetUptime());
+                case "uptime":
+                    Term.WriteLine("System uptime: " + Kernel.GetUptime());
                     break;
 
-                case "history": // works
+                case "history":
                     CommandHistory.Show();
                     break;
 
-           
                 default:
-                    if (string.IsNullOrWhiteSpace(input))
-                        break;
-                    else
+                    if (!string.IsNullOrWhiteSpace(input))
+                    {
                         Kernel.error(cmd + " is not recognized as a command");
+                    }
+
                     break;
+            }
+        }
+
+        private static void RunNote(string argument)
+        {
+            string[] parts = argument.Split(' ', 2);
+            string name = parts.Length > 1 ? parts[1].Trim() : "";
+
+            if (parts[0] == "stop")
+            {
+                NoteManager.StopNote();
+            }
+            else if (parts[0] == "create" && name != "")
+            {
+                NoteManager.StartNote(name);
+            }
+            else if (parts[0] == "read" && name != "")
+            {
+                NoteManager.ReadNote(name);
+            }
+            else
+            {
+                Kernel.error("Usage: note create 'name', note stop, note read 'name'");
             }
         }
     }

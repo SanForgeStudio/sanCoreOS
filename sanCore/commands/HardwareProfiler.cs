@@ -4,6 +4,8 @@
  */
 
 using System;
+using sanCore.core;
+using sanCore.hardware;
 
 namespace sanCore.commands
 {
@@ -11,15 +13,29 @@ namespace sanCore.commands
     {
         public static void RunSystemCheck()
         {
-            Console.ForegroundColor = ConsoleColor.Yellow;
-            Console.WriteLine("System Check Report");
-            Console.WriteLine("-------------------");
-            Console.ResetColor();
+            Term.ForegroundColor = ConsoleColor.Yellow;
+            Term.WriteLine("System Check Report");
+            Term.WriteLine("-------------------");
+            Term.ResetColor();
 
-            Console.WriteLine($"Total RAM: {Cosmos.Core.CPU.GetAmountOfRAM()} MB");
-            Console.WriteLine($"CPU: {Cosmos.Core.CPU.GetCPUBrandString()}");
-            Console.WriteLine($"Disk: 0:\\ present");
-            Console.WriteLine("-------------------");
+            Term.WriteLine($"CPU: {SystemInfo.CpuName}");
+            Term.WriteLine($"Total RAM: {SystemInfo.TotalMemoryMB} MB");
+            Term.WriteLine($"Free RAM: {SystemInfo.FreeMemoryMB} MB");
+            Term.WriteLine($"Devices: {DeviceCatalog.Scan().Count} found");
+            Term.WriteLine("-------------------");
+        }
+
+        public static void ListDevices()
+        {
+            foreach (DeviceEntry device in DeviceCatalog.Scan())
+            {
+                Term.ForegroundColor = device.IsWorking ? ConsoleColor.Green : ConsoleColor.DarkGray;
+                Term.Write(device.IsWorking ? "[ok] " : "[--] ");
+                Term.ResetColor();
+                Term.WriteLine($"{device.Name} ({device.Path})");
+            }
+
+            Term.WriteLine("[ok] working, [--] recognised but no driver yet");
         }
     }
 }

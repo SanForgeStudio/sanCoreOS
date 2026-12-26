@@ -4,8 +4,7 @@
  */
 
 using System;
-using System.IO;
-using sanCore;
+using sanCore.core;
 
 
 namespace sanCore
@@ -24,22 +23,24 @@ namespace sanCore
                 // Admin already logged in
                 return;
             }
-            Console.ForegroundColor = ConsoleColor.Yellow;
-            Console.WriteLine("Enter admin username: ");
-            Console.ResetColor();
-            string enteredAdminUsername = Console.ReadLine();
+            Term.ForegroundColor = ConsoleColor.Yellow;
+            Term.WriteLine("Enter admin username: ");
+            Term.ReadLine(username =>
+            {
+                Term.ForegroundColor = ConsoleColor.Yellow;
+                Term.WriteLine("Enter admin password: ");
+                Term.ReadLine(password => CheckLogin(username, password));
+            });
+        }
 
-            Console.ForegroundColor = ConsoleColor.Yellow;
-            Console.WriteLine("Enter admin password: ");
-            Console.ResetColor();
-            string enteredAdminPassword = Console.ReadLine();
-
+        private static void CheckLogin(string enteredAdminUsername, string enteredAdminPassword)
+        {
             if (enteredAdminUsername == adminUsername && enteredAdminPassword == adminPassword)
             {
-                Console.ForegroundColor = ConsoleColor.Green;
+                Term.ForegroundColor = ConsoleColor.Green;
                 isAdminLoggedIn = true;
-                Console.WriteLine("Admin Access Granted");
-                Console.ResetColor();
+                Term.WriteLine("Admin Access Granted");
+                Term.ResetColor();
             }
             else
             {
@@ -51,10 +52,10 @@ namespace sanCore
         {
             if (isAdminLoggedIn)
             {
-                Console.ForegroundColor = ConsoleColor.DarkMagenta;
+                Term.ForegroundColor = ConsoleColor.DarkMagenta;
                 isAdminLoggedIn = false;
-                Console.WriteLine("Admin logged out.");
-                Console.ResetColor();
+                Term.WriteLine("Admin logged out.");
+                Term.ResetColor();
             }
             else
             {

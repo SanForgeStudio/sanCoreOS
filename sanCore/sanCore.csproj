@@ -1,36 +1,22 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Cosmos.Sdk">
 
-    <PropertyGroup>
-        <TargetFramework>net6.0</TargetFramework>
-        <!--<RuntimeIdentifier>cosmos</RuntimeIdentifier>-->
-        <Platform>cosmos</Platform>
-        <SupportsX86Intrinsics>false</SupportsX86Intrinsics>
-        <SelfContained>True</SelfContained>
-    </PropertyGroup>
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <CosmosKernelClass>sanCore.Kernel</CosmosKernelClass>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+  </PropertyGroup>
 
-    <PropertyGroup>
-        <EnableGDB>False</EnableGDB>
-        <StartCosmosGDB>False</StartCosmosGDB>
-        <VisualStudioDebugPort>Pipe: Cosmos\Serial</VisualStudioDebugPort>
-        <CosmosDebugPort>Serial: COM1</CosmosDebugPort>
-        <Launch>VMware</Launch>
-        <Profile>VMware</Profile>
-        <UseUEFI>True</UseUEFI>
-        <CompressionType>Gzip</CompressionType>
-        <CompileVBEMultiboot>False</CompileVBEMultiboot>
-        <RemoveBootDebugOutput>True</RemoveBootDebugOutput>
-        <DebugEnabled>False</DebugEnabled>
-        <Timeout>2</Timeout>
-        <AllowComments>False</AllowComments>
-        <OptimizationLevel>1</OptimizationLevel>
-        <OutputType>Library</OutputType>
-    </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Cosmos.Kernel" Version="3.0.105" />
+    <PackageReference Include="Cosmos.Kernel.System" Version="3.0.105" />
+  </ItemGroup>
 
-	<ItemGroup>
-        <PackageReference Include="Cosmos.Build" Version="0-*" NoWarn="NU1604" />
-        <PackageReference Include="Cosmos.Debug.Kernel" Version="0-*" NoWarn="NU1604" />
-        <PackageReference Include="Cosmos.System2" Version="0-*" NoWarn="NU1604" />
-        <PackageReference Include="Cosmos.Plugs" Version="0-*" NoWarn="NU1604" />
-    </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Fonts/DejaVuSans.ttf" LogicalName="Sans" />
+    <EmbeddedResource Include="Fonts/DejaVuSans-Bold.ttf" LogicalName="SansBold" />
+    <EmbeddedResource Include="Fonts/DejaVuSansMono.ttf" LogicalName="Mono" />
+  </ItemGroup>
 
 </Project>
