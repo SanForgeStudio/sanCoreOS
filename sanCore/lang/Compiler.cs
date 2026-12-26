@@ -36,6 +36,7 @@ namespace sanCore.lang
         Return,
         MakeList,
         MakeMap,
+        CopyTwo,           // the list and the place, for a += on an item
         Index,
         SetIndex,
         CheckFor,
@@ -416,7 +417,8 @@ namespace sanCore.lang
         {
             int line = Current.Line;
             Expression();
-            if (!Accept("="))
+            Op? change = ChangeSign();
+            if (change == null && !Accept("="))
             {
                 Emit(Op.Pop);
                 EndStatement();
@@ -438,10 +440,46 @@ namespace sanCore.lang
             }
 
             function.Code.RemoveAt(function.Code.Count - 1);
+            if (change != null)
+            {
+                // a += 1 needs the old value too
+                if (target.Op == Op.Index)
+                {
+                    Emit(Op.CopyTwo);
+                }
+
+                Emit(target.Op, target.A);
+            }
+
             Expression();
+            if (change != null)
+            {
+                Emit(change.Value);
+            }
+
             Emit(store.Value, target.A);
             Emit(Op.Pop);
             EndStatement();
+        }
+
+        private Op? ChangeSign()
+        {
+            if (Accept("+="))
+            {
+                return Op.Add;
+            }
+
+            if (Accept("-="))
+            {
+                return Op.Subtract;
+            }
+
+            if (Accept("*="))
+            {
+                return Op.Multiply;
+            }
+
+            return Accept("/=") ? Op.Divide : null;
         }
 
         /// <summary>Reads statements up to 'end' (or 'else' where allowed), leaving that word unread.</summary>

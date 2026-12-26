@@ -52,7 +52,7 @@ namespace sanCore.lang
 
         private static readonly string[] symbols =
         {
-            "==", "!=", "<=", ">=", "<", ">", "=", "+", "-", "*", "/", "%", "(", ")", "[", "]", "{", "}", ",", ":", ".",
+            "==", "!=", "<=", ">=", "+=", "-=", "*=", "/=", "<", ">", "=", "+", "-", "*", "/", "%", "(", ")", "[", "]", "{", "}", ",", ":", ".",
         };
 
         /// <summary>
@@ -77,7 +77,7 @@ namespace sanCore.lang
                 {
                     at++;
                 }
-                else if (c == '#')
+                else if (c == '#' || (c == '/' && at + 1 < source.Length && source[at + 1] == '/'))
                 {
                     while (at < source.Length && source[at] != '\n')
                     {

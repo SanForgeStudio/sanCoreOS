@@ -24,6 +24,8 @@ namespace sanCore.gui
         private readonly int rows;
         private readonly List<(string Text, Color Color)> lines = new List<(string, Color)>();
         private int scrollBack;
+        private string paragraph = "";
+        private int paragraphStart;
 
         public OutputPane(Rectangle area)
         {
@@ -37,25 +39,54 @@ namespace sanCore.gui
         public void Clear()
         {
             lines.Clear();
+            paragraph = "";
             scrollBack = 0;
         }
 
         public void Add(string text, Color color)
         {
-            foreach (string line in text.Replace('\t', ' ').Split('\n'))
+            paragraph = "";
+            Append(text, color);
+        }
+
+        /// <summary>Goes on with the text that was added last, for text that comes in pieces.</summary>
+        public void Append(string text, Color color)
+        {
+            if (paragraph == "")
             {
-                for (int start = 0; start == 0 || start < line.Length; start += columns)
-                {
-                    lines.Add((line.Substring(start, Math.Min(columns, line.Length - start)), color));
-                }
+                paragraphStart = lines.Count;
             }
 
+            // Lines that are finished stay as they are; only the last one can still change
+            paragraph += text.Replace('\t', ' ');
+            lines.RemoveRange(paragraphStart, lines.Count - paragraphStart);
+            foreach (string line in paragraph.Split('\n'))
+            {
+                paragraphStart = lines.Count;
+                AddWrapped(line, color);
+            }
+
+            paragraph = paragraph.Substring(paragraph.LastIndexOf('\n') + 1);
             if (lines.Count > MaxLines)
             {
+                paragraphStart = Math.Max(0, paragraphStart - (lines.Count - MaxLines));
                 lines.RemoveRange(0, lines.Count - MaxLines);
             }
 
             scrollBack = 0;
+        }
+
+        private void AddWrapped(string line, Color color)
+        {
+            while (line.Length > columns)
+            {
+                int space = line.LastIndexOf(' ', columns);
+                int end = space > columns / 2 ? space : columns;
+                lines.Add((line.Substring(0, end), color));
+                line = line.Substring(space == end ? end + 1 : end);
+            }
+
+            lines.Add((line, color));
         }
 
         public void Scrolled(int amount) => scrollBack = Math.Clamp(scrollBack - amount * 3, 0, Math.Max(0, lines.Count - rows));

@@ -85,6 +85,10 @@ namespace sanCore.core
             return changed;
         }
 
+        /// <summary>Where new files go: a disk that may be written to, or else memory.</summary>
+        public static Volume ForSaving
+            => volumes.Find(v => v.Partition != null && v.CanWrite) ?? volumes.Find(v => v.Path == Storage.Home);
+
         /// <summary>The volume a path is on, or null.</summary>
         public static Volume Of(string path)
             => volumes.Find(v => path == v.Path || path.StartsWith(v.Path + "/", StringComparison.Ordinal));

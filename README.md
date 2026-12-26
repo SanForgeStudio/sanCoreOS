@@ -24,6 +24,8 @@ Here are a bunch of features that currently reside in sanCore, sanCore is still 
 
 - **Build Your Own Apps:** Write programs in SanScript, the sanCore language, with the Code app: colors, Run and Stop, and errors shown on the line they are on. Programs can open windows, draw, use the mouse and save files. Saved programs show up in My apps. Start with the [language guide](docs/LANGUAGE.md) or one of the examples.
 
+- **Local AI Assistant:** A small language model that runs on your own PC, without the internet. It answers questions, opens apps, reads and writes files and writes SanScript programs. It remembers what you tell it, and asks before it saves or deletes a file. In the Assistant app, or in the terminal with `ai (question)`. See [AI model](#ai-model).
+
 - **Security Tools:** Find the devices on your network, scan ports, ping, look up names, check a site's certificate and encryption, watch your own network traffic (saved captures open in Wireshark) and look inside files. In the Security app, and as commands: `netscan`, `portscan`, `ping`, `dns`, `webcheck`, `packets`, `hash` and `hex`. Only scan systems that are yours or that you have permission to test.
 
 - **Text Mode:** The original command line, from the start menu. Type `gui` to return.
@@ -48,8 +50,8 @@ Here are a bunch of features that currently reside in sanCore, sanCore is still 
 2. **Files and internet (done):** file manager, notepad, saving to disk and USB sticks, wired network and HTTPS.
 3. **Build your own apps (done):** the SanScript language and an IDE inside the OS.
 4. **Security toolkit (done):** terminal commands and an app to test your own network and systems.
-5. **Local AI agent (next):** a small GGUF model on the processor, which remembers what you tell it and can use the OS.
-6. **Browser:** simple pages with text, links and images. No JavaScript, so sites like YouTube will not work.
+5. **Local AI agent (done):** a small GGUF model on the processor, which remembers what you tell it and can use the OS.
+6. **Browser (next):** simple pages with text, links and images. No JavaScript, so sites like YouTube will not work.
 7. **Voice and webcam:** needs drivers that Cosmos does not have yet, so this comes last.
 
 ## Building
@@ -61,6 +63,20 @@ sanCore uses [Cosmos gen3](https://github.com/CosmosOS/Cosmos), which needs a 64
 3. Boot `output-x64/sanCore.iso` in a virtual machine, or write it to a USB stick and start a PC from it.
 
 The home folder `/ram` lives in memory and is empty after a restart. To keep files, save them on a FAT32 disk or USB stick. NTFS, exFAT and Wi-Fi are not supported.
+
+## AI model
+
+The assistant needs a model file, which is too large to come with sanCore.
+
+1. Download [qwen2.5-1.5b-instruct-q4_0.gguf](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF) (1.1 GB, Apache 2.0).
+2. To let it write better programs and games, also download [qwen2.5-coder-1.5b-instruct-q4_0.gguf](https://huggingface.co/Qwen/Qwen2.5-Coder-1.5B-Instruct-GGUF). sanCore uses it on its own when it writes a program.
+3. Copy them to a USB stick with FAT32, plug it in, and open **Assistant**.
+
+The first model needs a PC with 2 GB of memory, and both together 4 GB. With less memory, use [qwen2.5-0.5b-instruct-q8_0.gguf](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF), which makes more mistakes. Other Qwen2.5, Qwen3, Llama, SmolLM2 and Granite 4 models work too, as Q8_0, Q4_0, Q4_K_M or F16 files.
+
+It uses one processor core, so answers take a while on an older PC. Small models make mistakes: check what matters.
+
+What it learns is a plain text file, `ai/memory.txt`, on the first disk where you allowed saving. You can read it, change it, or delete it.
 
 ## Media
 

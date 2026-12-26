@@ -8,6 +8,8 @@
     <ImplicitUsings>disable</ImplicitUsings>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <NoWarn>$(NoWarn);COSMOS0001;COSMOS0002;COSMOS0003</NoWarn>
+    <!-- The flags of Cosmos, and no red zone: interrupts write over the memory just below the stack -->
+    <CCCompilerFlags>-O2 -fno-stack-protector -nostdinc -fno-builtin -mno-red-zone</CCCompilerFlags>
   </PropertyGroup>
 
   <ItemGroup>
@@ -21,6 +23,12 @@
     <PackageReference Include="Krafs.Publicizer" Version="2.3.2" PrivateAssets="all" />
     <Publicize Include="Cosmos.Kernel.System" IncludeCompilerGeneratedMembers="false" IncludeVirtualMembers="false" />
     <Publicize Include="Cosmos.Network.Http" IncludeCompilerGeneratedMembers="false" IncludeVirtualMembers="false" />
+  </ItemGroup>
+
+  <!-- The arithmetic of the language model. The rule stops the build looking for a library to load at run time. -->
+  <ItemGroup>
+    <GCCProject Include="$(MSBuildProjectDirectory)/native" />
+    <DirectPInvoke Include="*" />
   </ItemGroup>
 
   <ItemGroup>

@@ -1,0 +1,17 @@
+# A window with a button that counts your clicks.
+
+let clicks = 0
+
+window("Click counter", 300, 200)
+
+func update()
+    clear("black")
+    text("Clicks: " + clicks, 100, 40, "white", 20)
+    button("Click me", 90, 100, 120, 40)
+end
+
+func click(x, y)
+    if inside(x, y, 90, 100, 120, 40)
+        clicks += 1
+    end
+end
