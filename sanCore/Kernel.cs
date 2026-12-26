@@ -7,6 +7,7 @@ using System;
 using System.Threading;
 using Cosmos.Kernel.System.Diagnostics;
 using Cosmos.Kernel.System.Graphics;
+using sanCore.commands;
 using sanCore.core;
 using sanCore.gui;
 using Sys = Cosmos.Kernel.System;
@@ -106,6 +107,7 @@ namespace sanCore
             Console.ResetColor();
             Command.Execute(Console.ReadLine() ?? "");
             Background.Wait();
+            ProgramCommands.RunInTextMode();
         }
 
         public static void error(string msg)

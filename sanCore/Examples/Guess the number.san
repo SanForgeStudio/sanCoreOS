@@ -1,0 +1,25 @@
+# The computer picks a number, and you guess it.
+
+let secret = random(1, 100)
+let guess = nil
+let tries = 0
+
+print("I picked a number from 1 to 100.")
+
+while guess != secret
+    guess = num(input("Your guess?"))
+
+    if guess == nil
+        print("That is not a number.")
+        continue
+    end
+
+    tries = tries + 1
+    if guess < secret
+        print("Higher!")
+    else if guess > secret
+        print("Lower!")
+    end
+end
+
+print("Yes, " + secret + "! It took you " + tries + " tries.")

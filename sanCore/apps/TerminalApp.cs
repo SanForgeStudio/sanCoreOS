@@ -8,6 +8,7 @@ using System.Collections.Generic;
 using System.Drawing;
 using Cosmos.Kernel.System.Graphics;
 using Cosmos.Kernel.System.Input;
+using sanCore.commands;
 using sanCore.core;
 using sanCore.gui;
 
@@ -96,6 +97,12 @@ namespace sanCore.apps
             NeedsRedraw = true;
         }
 
+        public override bool AllowClose()
+        {
+            ProgramCommands.StopIn(this);
+            return true;
+        }
+
         public override void Scrolled(int amount)
         {
             scrollBack = Math.Clamp(scrollBack - amount * 3, 0, Math.Max(0, lines.Count + 1 - Rows));
@@ -105,6 +112,12 @@ namespace sanCore.apps
         public override void KeyPressed(KeyEvent key)
         {
             NeedsRedraw = true;
+            if (ProgramCommands.IsStopKey(key))
+            {
+                ProgramCommands.StopIn(this);
+                return;
+            }
+
             switch (key.Key)
             {
                 case Key.PageUp:

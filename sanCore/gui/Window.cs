@@ -54,6 +54,11 @@ namespace sanCore.gui
         protected readonly List<TextField> Fields = new List<TextField>();
         protected TextField Typing;
 
+        /// <summary>The mouse inside the window, or -1 when it is somewhere else.</summary>
+        protected int PointerX { get; private set; } = -1;
+        protected int PointerY { get; private set; } = -1;
+        protected bool PointerIsDown { get; private set; }
+
         private Button hovered;
         private Button pressed;
 
@@ -97,6 +102,8 @@ namespace sanCore.gui
 
         public void MouseMove(int x, int y)
         {
+            PointerX = x;
+            PointerY = y;
             Button under = FindButton(x, y);
             if (under != hovered)
             {
@@ -107,6 +114,7 @@ namespace sanCore.gui
 
         public void MouseDown(int x, int y)
         {
+            PointerIsDown = true;
             pressed = FindButton(x, y);
             if (pressed != null)
             {
@@ -163,6 +171,8 @@ namespace sanCore.gui
 
         public void MouseUp(int x, int y)
         {
+            PointerIsDown = false;
+
             // Like on any desktop, a click counts only when it is released where it started
             Button target = pressed;
             pressed = null;
@@ -192,6 +202,22 @@ namespace sanCore.gui
         }
 
         protected abstract void Draw(Canvas canvas);
+
+        /// <summary>Shows the field, with the cursor in it, until the user answers with Enter.</summary>
+        protected void AskIn(TextField field, Action<string> answer)
+        {
+            field.Text = "";
+            field.Hidden = false;
+            field.OnEnter = () =>
+            {
+                Typing = null;
+                field.Hidden = true;
+                answer(field.Text);
+            };
+            Typing = field;
+            NeedsRedraw = true;
+            Desktop.Current.Focus(this);
+        }
 
         private void DrawField(TextField field)
         {

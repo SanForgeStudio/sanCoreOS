@@ -1,0 +1,11 @@
+# Your first program. Press Run, or F5.
+
+let name = input("What is your name?")
+print("Hello " + name + "!")
+
+for i = 3 to 1 step -1
+    print(i)
+    wait(500)
+end
+
+print("Welcome to sanCore.")

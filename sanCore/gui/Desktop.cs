@@ -69,6 +69,9 @@ namespace sanCore.gui
         /// <summary>The desktop on screen, for apps that open windows or show messages.</summary>
         public static Desktop Current { get; private set; }
 
+        /// <summary>False in text mode, where <see cref="Current"/> is only what is left of the last desktop.</summary>
+        public static bool IsOpen { get; private set; }
+
         public Desktop()
         {
             Current = this;
@@ -78,6 +81,8 @@ namespace sanCore.gui
             {
                 new MenuItem { Label = "Files", Run = () => Open(new FilesApp()) },
                 new MenuItem { Label = "Notepad", Run = () => Open(new NotepadApp()) },
+                new MenuItem { Label = "My apps", Run = () => Open(new MyAppsApp()) },
+                new MenuItem { Label = "Code", Run = () => Open(new CodeApp()) },
                 new MenuItem { Label = "Internet", Run = () => Open(new NetworkApp()) },
                 new MenuItem { Label = "Calculator", Run = () => Open(new CalculatorApp()) },
                 new MenuItem { Label = "Clock", Run = () => Open(new ClockApp()) },
@@ -102,24 +107,38 @@ namespace sanCore.gui
             DrawWallpaper();
             Log.WriteString("[sanCore] desktop ready\n");
 
-            while (running)
+            IsOpen = true;
+            try
             {
-                bool pointerMoved = HandleMouse();
-                HandleKeyboard();
-                HandleClock();
-                PollBackground();
-
-                if (Compose() || pointerMoved)
+                while (running)
                 {
-                    screen.DrawArray(scene.GetBuffer(), 0, 0, scene.Width, scene.Height);
-                    Pointer.Draw(screen, mouseX, mouseY);
-                    screen.Display();
+                    RunFrame();
+                    Thread.Sleep(FrameMs);
                 }
-
-                Thread.Sleep(FrameMs);
+            }
+            finally
+            {
+                Programs.Stop(program => true);
+                IsOpen = false;
             }
 
             Console.Clear();
+        }
+
+        private void RunFrame()
+        {
+            bool pointerMoved = HandleMouse();
+            HandleKeyboard();
+            HandleClock();
+            PollBackground();
+            Programs.Step();
+
+            if (Compose() || pointerMoved)
+            {
+                screen.DrawArray(scene.GetBuffer(), 0, 0, scene.Width, scene.Height);
+                Pointer.Draw(screen, mouseX, mouseY);
+                screen.Display();
+            }
         }
 
         public void Open(Window window)
@@ -133,7 +152,7 @@ namespace sanCore.gui
             sceneChanged = true;
         }
 
-        private void Close(Window window)
+        public void Close(Window window)
         {
             windows.Remove(window);
             taskOrder.Remove(window);
@@ -166,8 +185,14 @@ namespace sanCore.gui
             }
         }
 
-        private void Focus(Window window)
+        /// <summary>Brings an open window to the front.</summary>
+        public void Focus(Window window)
         {
+            if (!taskOrder.Contains(window))
+            {
+                return;
+            }
+
             window.Minimized = false;
             windows.Remove(window);
             windows.Add(window);

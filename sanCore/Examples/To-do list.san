@@ -1,0 +1,33 @@
+# A list that is still there next time, because it is kept in a file.
+
+let items = []
+let saved = readfile("todo.txt")
+if saved != nil and saved != ""
+    items = split(saved, "\n")
+end
+
+while true
+    print("")
+    if len(items) == 0
+        print("Nothing to do.")
+    end
+    for i = 0 to len(items) - 1
+        print((i + 1) + ". " + items[i])
+    end
+
+    let line = trim(input("Type something to add, a number to finish it, or 'quit'."))
+    let number = num(line)
+    if line == "quit"
+        break
+    else if number != nil
+        if number >= 1 and number <= len(items) and number == floor(number)
+            print("Done: " + remove(items, number - 1))
+        else
+            print("There is no number " + number + ".")
+        end
+    else if line != ""
+        push(items, line)
+    end
+
+    writefile("todo.txt", join(items, "\n"))
+end
