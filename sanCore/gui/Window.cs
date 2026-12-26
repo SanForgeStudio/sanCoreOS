@@ -183,6 +183,11 @@ namespace sanCore.gui
             }
         }
 
+        /// <summary>Called every frame, so keep it quick.</summary>
+        public virtual void Frame()
+        {
+        }
+
         /// <summary>Called once a second while the window is open.</summary>
         public virtual void Tick()
         {

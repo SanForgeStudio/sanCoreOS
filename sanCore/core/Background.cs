@@ -98,16 +98,6 @@ namespace sanCore.core
             }
         }
 
-        /// <summary>Waits for all work to finish. For text mode, which has no frames to poll from.</summary>
-        public static void Wait()
-        {
-            while (IsBusy)
-            {
-                Poll();
-                Thread.Sleep(5);
-            }
-        }
-
         private static void Step(StepJob job)
         {
             Exception error = null;

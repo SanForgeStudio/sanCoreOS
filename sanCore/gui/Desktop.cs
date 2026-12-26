@@ -13,6 +13,7 @@ using Cosmos.Kernel.System.Input;
 using sanCore.apps;
 using sanCore.core;
 using sanCore.hardware;
+using sanCore.security;
 using Sys = Cosmos.Kernel.System;
 
 namespace sanCore.gui
@@ -84,6 +85,7 @@ namespace sanCore.gui
                 new MenuItem { Label = "My apps", Run = () => Open(new MyAppsApp()) },
                 new MenuItem { Label = "Code", Run = () => Open(new CodeApp()) },
                 new MenuItem { Label = "Internet", Run = () => Open(new NetworkApp()) },
+                new MenuItem { Label = "Security", Run = () => Open(new SecurityApp()) },
                 new MenuItem { Label = "Calculator", Run = () => Open(new CalculatorApp()) },
                 new MenuItem { Label = "Clock", Run = () => Open(new ClockApp()) },
                 new MenuItem { Label = "Devices", Run = () => Open(new DevicesApp()) },
@@ -119,6 +121,8 @@ namespace sanCore.gui
             finally
             {
                 Programs.Stop(program => true);
+                ToolRuns.CancelAll();
+                PacketCapture.Stop();
                 IsOpen = false;
             }
 
@@ -132,6 +136,11 @@ namespace sanCore.gui
             HandleClock();
             PollBackground();
             Programs.Step();
+            ToolRuns.Poll();
+            foreach (Window window in windows.ToArray())
+            {
+                Guard(window, w => w.Frame());
+            }
 
             if (Compose() || pointerMoved)
             {
@@ -509,6 +518,7 @@ namespace sanCore.gui
             WatchUsb();
             Volumes.Refresh();
             Network.KeepConnected();
+            PacketCapture.KeepListening();
             foreach (Window window in windows.ToArray())
             {
                 Guard(window, w => w.Tick());

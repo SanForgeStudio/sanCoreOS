@@ -106,7 +106,6 @@ namespace sanCore
             Console.Write(Command.Prompt);
             Console.ResetColor();
             Command.Execute(Console.ReadLine() ?? "");
-            Background.Wait();
             ProgramCommands.RunInTextMode();
         }
 

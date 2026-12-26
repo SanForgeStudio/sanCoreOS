@@ -130,6 +130,38 @@ namespace sanCore.core
                     ProgramCommands.Run(argument);
                     break;
 
+                case "netscan":
+                    SecurityCommands.ScanNetwork();
+                    break;
+
+                case "portscan":
+                    SecurityCommands.ScanPorts(argument);
+                    break;
+
+                case "ping":
+                    SecurityCommands.Ping(argument);
+                    break;
+
+                case "dns":
+                    SecurityCommands.Lookup(argument);
+                    break;
+
+                case "webcheck":
+                    SecurityCommands.CheckWebsite(argument);
+                    break;
+
+                case "packets":
+                    SecurityCommands.ShowPackets(argument);
+                    break;
+
+                case "hash":
+                    SecurityCommands.Hash(argument);
+                    break;
+
+                case "hex":
+                    SecurityCommands.ShowHex(argument);
+                    break;
+
                 case "clock":
                     ClockManager.ShowClock();
                     break;
@@ -180,6 +212,14 @@ namespace sanCore.core
                     Term.WriteLine("get (address)  - Downloads a file into the current folder.");
                     Term.WriteLine("apps           - Lists your programs and the examples.");
                     Term.WriteLine("run (program)  - Starts a program. Ctrl+C stops it.");
+                    Term.WriteLine("netscan        - Finds the devices on your network.");
+                    Term.WriteLine("portscan (address) (ports) - Finds open ports on a computer.");
+                    Term.WriteLine("ping (address) - Checks if a computer answers.");
+                    Term.WriteLine("dns (name)     - Finds the addresses behind a name.");
+                    Term.WriteLine("webcheck (site) - Checks a site's certificate and protection.");
+                    Term.WriteLine("packets (filter) - Shows network traffic of this PC. Ctrl+C stops.");
+                    Term.WriteLine("hash (path)    - Shows the hashes of a file.");
+                    Term.WriteLine("hex (path)     - Shows the first bytes and the kind of a file.");
                     Term.WriteLine("touch (path)   - Creates a file at specified path.");
                     Term.WriteLine("note create (name), note stop, note read (name)");
                     Term.WriteLine("               - Writes, saves and shows a note.");

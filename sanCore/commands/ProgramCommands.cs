@@ -10,6 +10,7 @@ using Cosmos.Kernel.System.Input;
 using sanCore.apps;
 using sanCore.core;
 using sanCore.lang;
+using sanCore.security;
 
 namespace sanCore.commands
 {
@@ -52,14 +53,17 @@ namespace sanCore.commands
             => Programs.Stop(program => program.Console is TermConsole console && console.Output == output);
 
         /// <summary>
-        /// Text mode has no frames, so programs run in here until they end. It reads
-        /// their answers itself, because Console.ReadLine would not notice Ctrl+C.
+        /// Text mode has no frames, so programs, tools and downloads run in here until
+        /// they end. It reads answers for programs itself, because Console.ReadLine
+        /// would not notice Ctrl+C.
         /// </summary>
         public static void RunInTextMode()
         {
             string answer = "";
-            while (Programs.IsBusy)
+            while (Programs.IsBusy || Background.IsBusy)
             {
+                Background.Poll();
+                ToolRuns.Poll();
                 Programs.Step();
                 while (KeyboardManager.TryReadKey(out KeyEvent key))
                 {
@@ -67,10 +71,9 @@ namespace sanCore.commands
                     {
                         Term.WriteLine();
                         StopIn(Term.Output);
-                        return;
+                        ToolRuns.CancelAll();
                     }
-
-                    if (Term.IsReading)
+                    else if (Term.IsReading)
                     {
                         TypeAnswer(key, ref answer);
                     }
