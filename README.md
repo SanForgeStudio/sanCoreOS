@@ -7,12 +7,18 @@
 #
 
 <br/>
-<b>sanCore</b> is a lightweight, CLI Operating System built on the COSMOS framework made using C#. Designed for simplicity, speed, and modularity, sanCore can run directly on real hardware and delivers a focused CLI experience. It’s an ever-growing system, continually expanding with new features and tools to empower users with full control.<br/>
+<b>sanCore</b> is a lightweight Operating System built on the COSMOS framework made using C#. Designed for simplicity, speed, and modularity, sanCore can run directly on real hardware, with a desktop you use with the mouse and the original command line one click away. It’s an ever-growing system, continually expanding with new features and tools to empower users with full control.<br/>
 
 
 ## Features
 
 Here are a bunch of features that currently reside in sanCore, sanCore is still a simple yet fun system.
+
+- **Desktop:** Windows, taskbar, start menu and mouse, with a calculator, a clock and a terminal.
+
+- **USB and Device Recognition:** USB keyboards, mice, hubs and storage are recognised, also when plugged in while running. The Devices app lists all hardware sanCore finds and whether it has a driver.
+
+- **Text Mode:** The original command line, from the start menu. Type `gui` to return.
 
 - **Information Display:** Retrieve system details.
 
@@ -28,21 +34,32 @@ Here are a bunch of features that currently reside in sanCore, sanCore is still 
 
 - **Bare Metal Hardware Support:** This OS can be booted onto real hardware.
 
-## Future
+## Roadmap
 
-- **GUI & Graphics:** Simple UI and Graphics system.
+1. **Desktop and devices (done):** GUI, mouse, USB, device manager, calculator, clock, terminal.
+2. **Files and internet:** file manager, saving to disk and USB sticks, wired network and HTTPS.
+3. **Browser:** simple pages with text, links and images. No JavaScript, so sites like YouTube will not work.
+4. **Build your own apps:** a sanCore programming language and an IDE inside the OS.
+5. **Local AI:** small GGUF models on the processor, which learn by remembering what you tell them.
+6. **Voice and webcam:** needs drivers that Cosmos does not have yet, so this comes last.
 
-- **Efficient File Management:** Copy, move, and manage files effortlessly.
-  
-- **Simple Notepad System:** Notepad System.
+## Building
 
-- **Better Hardware Profiling:** See ram usage, and other hardware profiling. (WIP)
+sanCore uses [Cosmos gen3](https://github.com/CosmosOS/Cosmos), which needs a 64-bit PC.
 
+1. Install the .NET 10 SDK and [Cosmos gen3](https://cosmosos.github.io/articles/user/install.html).
+2. Build: `cd sanCore` and then `dotnet publish -c Debug -r linux-x64 -o ../output-x64` (`linux-x64` is correct on Windows too).
+3. Boot `output-x64/sanCore.iso` in a virtual machine, or write it to a USB stick and start a PC from it.
 
+Files are kept in memory (`/ram`) for now: sanCore does not write to your disks, and notes are gone after a restart.
 
 ## Media
 
-The operating system in action:
+The desktop:
+
+![sanCore desktop](docs/desktop.png)
+
+The text mode:
 
 ![sancore1](https://github.com/user-attachments/assets/36e5a46e-f4ae-4c1f-b50b-77313371dda0)
 

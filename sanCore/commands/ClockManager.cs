@@ -4,7 +4,7 @@
  */
 
 using System;
-using Cosmos.HAL;
+using sanCore.core;
 
 namespace sanCore.commands
 {
@@ -12,17 +12,17 @@ namespace sanCore.commands
     {
         public static void ShowClock()
         {
+            DateTime now = DateTime.Now;
+            string time = now.ToString("HH:mm:ss");
+            string date = now.ToString("dd-MM-yyyy");
 
-            string time = $"{RTC.Hour:D2}:{RTC.Minute:D2}:{RTC.Second:D2}";
-            string date = $"{RTC.DayOfTheMonth:D2}-{RTC.Month:D2}-{RTC.Year:D4}";
-
-            Console.ForegroundColor = ConsoleColor.Yellow;
-            Console.WriteLine("System Clock");
-            Console.ResetColor();
-            Console.WriteLine("-------------------");
-            Console.WriteLine($"Time: {time}");
-            Console.WriteLine($"Date: {date}");
-            Console.WriteLine("-------------------");
+            Term.ForegroundColor = ConsoleColor.Yellow;
+            Term.WriteLine("System Clock");
+            Term.ResetColor();
+            Term.WriteLine("-------------------");
+            Term.WriteLine($"Time: {time}");
+            Term.WriteLine($"Date: {date}");
+            Term.WriteLine("-------------------");
         }
     }
 }

@@ -4,17 +4,44 @@
  */
 
 using System;
-using Sys = Cosmos.System;
-using Cosmos.HAL;
-using Cosmos.System.Graphics;
-using System.IO;
+using System.Threading;
+using Cosmos.Kernel.System.Diagnostics;
+using Cosmos.Kernel.System.Graphics;
+using sanCore.core;
+using sanCore.gui;
+using Sys = Cosmos.Kernel.System;
 
 namespace sanCore
 {
     public class Kernel : Sys.Kernel
     {
-        public string version = "2";
-        private static DateTime bootTime = DateTime.Now;
+        public const string Version = "2.0";
+
+        private static DateTime bootTime;
+
+        /// <summary>True while the desktop should be on screen, false in text mode.</summary>
+        public static bool DesktopRequested = true;
+
+        public static readonly string[] Logo =
+        {
+            "                                        ",
+            "                :-=++==-:.              ",
+            "             =%@@@@@@@@@@@@*-           ",
+            "          .+@@@@@@@@@@#+:.              ",
+            "         *@@@@@@@@@%=.                  ",
+            "        *@@@@@@@@@@.         ::---:     ",
+            "       +@@@@@@@@@@#      :*%@@@@%=      ",
+            "      .@@@@@@@@@@@#    :%@@@@@@-        ",
+            "      =@@@@@@@@@@@@   *@@@@@@%.         ",
+            "      +@@@@@@@@@@@@*.#@@@@@@@*          ",
+            "      *@@@@%##*###%@@@@@@@@@@@+         ",
+            "    -#@#=:          .-+*@@@@@@@#::*%-   ",
+            "    +*:  .:-=+++==-:.    .-+#@@@@@*-    ",
+            "     .=#@@@@@@@@@@@@@@%#=:              ",
+            "   :#@@%*=-:.. ...:-=+*#@@@@#+===*@%=   ",
+            "    -*-                  .=*%@@@@@#=.   ",
+            "                              ...      ",
+        };
 
         public static string GetUptime()
         {
@@ -24,77 +51,66 @@ namespace sanCore
 
         protected override void BeforeRun()
         {
-            VGAScreen.SetTextMode(Cosmos.HAL.Drivers.Video.VGADriver.TextSize.Size80x25);
-            Console.OutputEncoding = Cosmos.System.ExtendedASCII.CosmosEncodingProvider.Instance.GetEncoding(437);
- 
+            bootTime = DateTime.Now;
+
             Console.ForegroundColor = ConsoleColor.Red;
-            DrawSplash();
-            WaitMS(300);
-            Console.WriteLine("Initializing sanCore OS components...");
-            WaitMS(400);
-            Console.WriteLine("Preparing kernel environment...");
-            WaitMS(300);
-            BootMessage();
-            WaitMS(300);
-            Console.WriteLine("Starting...");
-            WaitMS(2000);
+            foreach (string line in Logo)
+            {
+                Console.WriteLine(line);
+            }
+
+            Console.WriteLine("Created By: Sander Kerkhoff");
+            Console.WriteLine();
+            Console.WriteLine("Starting sanCore " + Version + "...");
+            Console.ResetColor();
+
+            if (!Storage.Initialize())
+            {
+                error("The RAM disk could not be created. Notes and files are unavailable.");
+            }
+
+            if (DisplayManager.Primary == null)
+            {
+                DesktopRequested = false;
+            }
         }
 
         protected override void Run()
         {
-            Console.ForegroundColor = ConsoleColor.Red;
-            Console.Write(Directory.GetCurrentDirectory() + "> ");
-            Console.ResetColor();
-            core.Command.AcceptCmd();
-        }
-
-        private void DrawSplash()
-        {
-            string[] logo = new string[]
+            if (DesktopRequested)
             {
-                "                                        ",
-                "                :-=++==-:.              ",
-                "             =%@@@@@@@@@@@@*-           ",
-                "          .+@@@@@@@@@@#+:.              ",
-                "         *@@@@@@@@@%=.                  ",
-                "        *@@@@@@@@@@.         ::---:     ",
-                "       +@@@@@@@@@@#      :*%@@@@%=      ",
-                "      .@@@@@@@@@@@#    :%@@@@@@-        ",
-                "      =@@@@@@@@@@@@   *@@@@@@%.         ",
-                "      +@@@@@@@@@@@@*.#@@@@@@@*          ",
-                "      *@@@@%##*###%@@@@@@@@@@@+         ",
-                "    -#@#=:          .-+*@@@@@@@#::*%-   ",
-                "    +*:  .:-=+++==-:.    .-+#@@@@@*-    ",
-                "     .=#@@@@@@@@@@@@@@%#=:              ",
-                "   :#@@%*=-:.. ...:-=+*#@@@@#+===*@%=   ",
-                "    -*-                  .=*%@@@@@#=.   ",
-                "                              ...      ",
-                "Created By: Sander Kerkhoff",
-                ""
-            };
+                try
+                {
+                    new Desktop().Run();
+                }
+                catch (Exception e)
+                {
+                    // The text console draws on the same screen, so it always works as a fallback.
+                    Log.WriteString("[sanCore] desktop failed: " + e + "\n");
+                    DesktopRequested = false;
+                    Console.Clear();
+                    error("The desktop stopped: " + e.Message);
+                }
 
-            foreach (string line in logo)
-            {
-                Console.WriteLine(line);
+                Term.UseConsole();
+                Console.WriteLine("sanCore text mode. Type 'gui' to return to the desktop, 'help' for commands.");
+                return;
             }
-        }
 
-        public void BootMessage()
-        {
-            Console.WriteLine("sanCore loaded with success...");
+            Term.UseConsole();
+            Console.ForegroundColor = ConsoleColor.Red;
+            Console.Write(Command.Prompt);
+            Console.ResetColor();
+            Command.Execute(Console.ReadLine() ?? "");
         }
 
         public static void error(string msg)
         {
-            Console.ForegroundColor = ConsoleColor.Red;
-            Console.WriteLine(msg);
-            Console.ResetColor();
+            Term.ForegroundColor = ConsoleColor.Red;
+            Term.WriteLine(msg);
+            Term.ResetColor();
         }
 
-        public static void WaitMS(int ms) => Cosmos.HAL.Global.PIT.Wait((uint)ms);
-        public static void Wait(int secs)
-        {
-            for (int i = 0; i < secs; i++) WaitMS(1000);
-        }
+        public static void WaitMS(int ms) => Thread.Sleep(ms);
     }
 }

@@ -1,0 +1,8 @@
+# Build output
+bin/
+obj/
+output-*/
+
+# Visual Studio per-user state
+.vs/
+*.user

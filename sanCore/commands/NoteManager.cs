@@ -7,6 +7,7 @@
 using System;
 using System.IO;
 using System.Text;
+using sanCore.core;
 
 namespace sanCore.commands
 {
@@ -20,14 +21,14 @@ namespace sanCore.commands
         {
             if (isWriting)
             {
-                Console.WriteLine("Already writing a note. Stop the current one first.");
+                Term.WriteLine("Already writing a note. Stop the current one first.");
                 return;
             }
 
             currentNoteName = filename;
             noteBuffer.Clear();
             isWriting = true;
-            Console.WriteLine($"Started writing note: {filename}");
+            Term.WriteLine($"Started writing note: {filename}");
         }
 
         public static void WriteLine(string line)
@@ -38,7 +39,7 @@ namespace sanCore.commands
             }
             else
             {
-                Console.WriteLine("Not currently writing a note. Use 'note create' first.");
+                Term.WriteLine("Not currently writing a note. Use 'note create' first.");
             }
         }
 
@@ -46,13 +47,13 @@ namespace sanCore.commands
         {
             if (!isWriting)
             {
-                Console.WriteLine("No active note writing session.");
+                Term.WriteLine("No active note writing session.");
                 return;
             }
 
-            string path = $"0:\\{currentNoteName}.txt";
+            string path = $"{Storage.Home}/{currentNoteName}.txt";
             File.WriteAllText(path, noteBuffer.ToString());
-            Console.WriteLine($"Note saved as: {currentNoteName}.txt");
+            Term.WriteLine($"Note saved as: {currentNoteName}.txt");
 
             isWriting = false;
             noteBuffer.Clear();
@@ -61,21 +62,21 @@ namespace sanCore.commands
 
         public static void ReadNote(string filename)
         {
-            string path = $"0:\\{filename}.txt";
+            string path = $"{Storage.Home}/{filename}.txt";
             if (File.Exists(path))
             {
-                Console.WriteLine($"Contents of {filename}.txt:");
-                Console.WriteLine("--------------------------------");
+                Term.WriteLine($"Contents of {filename}.txt:");
+                Term.WriteLine("--------------------------------");
                 string[] lines = File.ReadAllLines(path);
                 foreach (var line in lines)
                 {
-                    Console.WriteLine(line);
+                    Term.WriteLine(line);
                 }
-                Console.WriteLine("--------------------------------");
+                Term.WriteLine("--------------------------------");
             }
             else
             {
-                Console.WriteLine("Note not found.");
+                Term.WriteLine("Note not found.");
             }
         }
 

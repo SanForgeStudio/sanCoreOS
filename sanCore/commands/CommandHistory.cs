@@ -4,12 +4,8 @@
  */
 
 using System;
-using Sys = Cosmos.System;
-using System.IO;
-using Cosmos.HAL;
 using System.Collections.Generic;
 using sanCore.core;
-using sanCore;
 
 namespace sanCore
 {
@@ -23,18 +19,20 @@ namespace sanCore
                 history.Add(command);
         }
 
+        public static IReadOnlyList<string> Entries => history;
+
         public static void Show()
         {
             if (history.Count == 0)
             {
-                Console.WriteLine("No commands in history.");
+                Term.WriteLine("No commands in history.");
                 return;
             }
 
-            Console.WriteLine("Command History:");
+            Term.WriteLine("Command History:");
             for (int i = 0; i < history.Count; i++)
             {
-                Console.WriteLine($"[{i + 1}] {history[i]}");
+                Term.WriteLine($"[{i + 1}] {history[i]}");
             }
         }
     }
