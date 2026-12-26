@@ -6,10 +6,12 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Linq;
 using System.Threading;
 using Cosmos.Kernel.System.Diagnostics;
 using Cosmos.Kernel.System.Graphics;
 using Cosmos.Kernel.System.Input;
+using sanCore.ai;
 using sanCore.apps;
 using sanCore.core;
 using sanCore.hardware;
@@ -40,6 +42,22 @@ namespace sanCore.gui
             public string Label;
             public Action Run;
         }
+
+        private static readonly (string Name, Func<Window> Create)[] apps =
+        {
+            ("Files", () => new FilesApp()),
+            ("Notepad", () => new NotepadApp()),
+            ("Assistant", () => new AssistantApp()),
+            ("My apps", () => new MyAppsApp()),
+            ("Code", () => new CodeApp()),
+            ("Internet", () => new NetworkApp()),
+            ("Security", () => new SecurityApp()),
+            ("Calculator", () => new CalculatorApp()),
+            ("Clock", () => new ClockApp()),
+            ("Devices", () => new DevicesApp()),
+            ("Terminal", () => new TerminalApp()),
+            ("About sanCore", () => new AboutApp()),
+        };
 
         private readonly Canvas screen = Canvas.GetFullScreen();
         private readonly Canvas wallpaper;
@@ -73,28 +91,20 @@ namespace sanCore.gui
         /// <summary>False in text mode, where <see cref="Current"/> is only what is left of the last desktop.</summary>
         public static bool IsOpen { get; private set; }
 
+        public static IEnumerable<string> AppNames => apps.Select(app => app.Name);
+
         public Desktop()
         {
             Current = this;
             wallpaper = new Canvas(screen.Width, screen.Height);
             scene = new Canvas(screen.Width, screen.Height);
-            menu = new List<MenuItem>
+            menu = apps.Select(app => new MenuItem { Label = app.Name, Run = () => Open(app.Create()) }).ToList();
+            menu.AddRange(new[]
             {
-                new MenuItem { Label = "Files", Run = () => Open(new FilesApp()) },
-                new MenuItem { Label = "Notepad", Run = () => Open(new NotepadApp()) },
-                new MenuItem { Label = "My apps", Run = () => Open(new MyAppsApp()) },
-                new MenuItem { Label = "Code", Run = () => Open(new CodeApp()) },
-                new MenuItem { Label = "Internet", Run = () => Open(new NetworkApp()) },
-                new MenuItem { Label = "Security", Run = () => Open(new SecurityApp()) },
-                new MenuItem { Label = "Calculator", Run = () => Open(new CalculatorApp()) },
-                new MenuItem { Label = "Clock", Run = () => Open(new ClockApp()) },
-                new MenuItem { Label = "Devices", Run = () => Open(new DevicesApp()) },
-                new MenuItem { Label = "Terminal", Run = () => Open(new TerminalApp()) },
-                new MenuItem { Label = "About sanCore", Run = () => Open(new AboutApp()) },
                 new MenuItem { Label = "Exit to text mode", Run = ExitToTextMode },
                 new MenuItem { Label = "Restart", Run = Sys.Power.Reboot },
                 new MenuItem { Label = "Shut down", Run = Sys.Power.Shutdown },
-            };
+            });
         }
 
         private int TaskbarTop => screen.Height - TaskbarHeight;
@@ -137,6 +147,7 @@ namespace sanCore.gui
             PollBackground();
             Programs.Step();
             ToolRuns.Poll();
+            Assistant.Poll();
             foreach (Window window in windows.ToArray())
             {
                 Guard(window, w => w.Frame());
@@ -148,6 +159,21 @@ namespace sanCore.gui
                 Pointer.Draw(screen, mouseX, mouseY);
                 screen.Display();
             }
+        }
+
+        /// <summary>Opens an app by its name in the menu. Returns false when there is no such app.</summary>
+        public bool OpenApp(string name)
+        {
+            foreach ((string appName, Func<Window> create) in apps)
+            {
+                if (appName.Equals(name, StringComparison.OrdinalIgnoreCase))
+                {
+                    Open(create());
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         public void Open(Window window)

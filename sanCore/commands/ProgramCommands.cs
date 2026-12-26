@@ -7,6 +7,7 @@ using System;
 using System.IO;
 using System.Threading;
 using Cosmos.Kernel.System.Input;
+using sanCore.ai;
 using sanCore.apps;
 using sanCore.core;
 using sanCore.lang;
@@ -64,6 +65,7 @@ namespace sanCore.commands
             {
                 Background.Poll();
                 ToolRuns.Poll();
+                Assistant.Poll();
                 Programs.Step();
                 while (KeyboardManager.TryReadKey(out KeyEvent key))
                 {
@@ -72,6 +74,7 @@ namespace sanCore.commands
                         Term.WriteLine();
                         StopIn(Term.Output);
                         ToolRuns.CancelAll();
+                        Assistant.Cancel();
                     }
                     else if (Term.IsReading)
                     {

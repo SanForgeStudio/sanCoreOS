@@ -101,6 +101,7 @@ namespace sanCore.apps
         {
             ProgramCommands.StopIn(this);
             SecurityCommands.StopIn(this);
+            AssistantCommands.StopIn(this);
             return true;
         }
 
@@ -117,6 +118,7 @@ namespace sanCore.apps
             {
                 ProgramCommands.StopIn(this);
                 SecurityCommands.StopIn(this);
+                AssistantCommands.StopIn(this);
                 return;
             }
 

@@ -55,6 +55,9 @@ namespace sanCore.apps
 
         public static void OpenFile(string path) => Open(new ProgramEntry { Name = ProgramLibrary.NameOf(path), Path = path });
 
+        /// <summary>Opens a program that is not saved yet.</summary>
+        public static void OpenNew(string name, string source) => Desktop.Current.Open(new CodeApp(TextFile.New(source), name));
+
         /// <summary>Opens a program in a new window. An example opens as a new program, to change freely.</summary>
         public static void Open(ProgramEntry entry)
         {

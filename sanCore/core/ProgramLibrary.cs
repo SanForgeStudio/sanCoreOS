@@ -26,27 +26,13 @@ namespace sanCore.core
         private const string ExamplePrefix = "example/";
         private const string GuideName = "LanguageGuide";
 
-        private static readonly string[] examples = { "Hello", "Guess the number", "Paint", "Catch", "To-do list" };
+        private static readonly string[] examples = { "Hello", "Guess the number", "Click counter", "Paint", "Catch", "To-do list" };
 
         /// <summary>Goes up whenever a program is saved, so lists know to look again.</summary>
         public static int Version { get; private set; }
 
         /// <summary>Where new programs go: a disk that may be written to, or else memory.</summary>
-        public static string DefaultFolder
-        {
-            get
-            {
-                foreach (Volume volume in Volumes.All)
-                {
-                    if (volume.Partition != null && volume.CanWrite)
-                    {
-                        return FileTools.Join(volume.Path, FolderName);
-                    }
-                }
-
-                return FileTools.Join(Storage.Home, FolderName);
-            }
-        }
+        public static string DefaultFolder => FileTools.Join(Volumes.ForSaving?.Path ?? Storage.Home, FolderName);
 
         public static bool IsProgram(string path) => path.EndsWith(Extension, StringComparison.OrdinalIgnoreCase);
 
@@ -85,7 +71,9 @@ namespace sanCore.core
         }
 
         public static TextFile Open(ProgramEntry entry)
-            => entry.Path != null ? TextFile.Load(entry.Path) : TextFile.New(ReadResource(ExamplePrefix + entry.Name));
+            => entry.Path != null ? TextFile.Load(entry.Path) : TextFile.New(ReadExample(entry.Name));
+
+        public static string ReadExample(string name) => ReadResource(ExamplePrefix + name);
 
         public static string ReadGuide() => ReadResource(GuideName);
 

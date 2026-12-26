@@ -162,6 +162,10 @@ namespace sanCore.core
                     SecurityCommands.ShowHex(argument);
                     break;
 
+                case "ai":
+                    AssistantCommands.Ask(argument);
+                    break;
+
                 case "clock":
                     ClockManager.ShowClock();
                     break;
@@ -212,6 +216,7 @@ namespace sanCore.core
                     Term.WriteLine("get (address)  - Downloads a file into the current folder.");
                     Term.WriteLine("apps           - Lists your programs and the examples.");
                     Term.WriteLine("run (program)  - Starts a program. Ctrl+C stops it.");
+                    Term.WriteLine("ai (question)  - Asks the assistant. Also: ai new, ai memory, ai forget (number).");
                     Term.WriteLine("netscan        - Finds the devices on your network.");
                     Term.WriteLine("portscan (address) (ports) - Finds open ports on a computer.");
                     Term.WriteLine("ping (address) - Checks if a computer answers.");

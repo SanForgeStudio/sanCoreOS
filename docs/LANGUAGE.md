@@ -22,8 +22,10 @@ Make a variable once with `let`. Change it without `let`:
     list[0] = 10
     pet.name = "Max"
 
+`age += 1` is short for `age = age + 1`. `-=`, `*=` and `/=` work the same way.
+
 A variable made inside a block (`if`, `while`, `for`, `func`) is gone after
-its `end`. Everything after `#` is a comment.
+its `end`. Everything after `#` or `//` is a comment.
 
 ## Calculating and comparing
 

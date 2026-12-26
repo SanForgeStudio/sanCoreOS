@@ -248,6 +248,10 @@ namespace sanCore.lang
                 case Op.MakeMap:
                     MakeMap(now.A);
                     break;
+                case Op.CopyTwo:
+                    Push(stack[top - 2]);
+                    Push(stack[top - 2]);
+                    break;
                 case Op.Index:
                     Value key = Pop();
                     Value from = Pop();
