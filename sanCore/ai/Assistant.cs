@@ -121,7 +121,7 @@ namespace sanCore.ai
             Background.Run(
                 () =>
                 {
-                    session.Read(prompt, () => isCancelled);
+                    session.Read(prompt, part => Activity = $"Getting ready, {part * 100:0}%", () => isCancelled);
                     return true;
                 },
                 (_, error) =>

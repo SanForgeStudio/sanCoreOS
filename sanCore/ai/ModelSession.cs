@@ -30,7 +30,7 @@ namespace sanCore.ai
         public int ContextLength => model.ContextLength;
 
         /// <summary>Reads a conversation without answering yet, so that the answer comes sooner later.</summary>
-        public void Read(IReadOnlyList<int> prompt, Func<bool> isCancelled) => Read(prompt, isCancelled, false);
+        public void Read(IReadOnlyList<int> prompt, Action<float> progress, Func<bool> isCancelled) => Read(prompt, progress, isCancelled, false);
 
         /// <summary>
         /// Writes an answer, and gives each piece of text as it comes. Returns the
@@ -41,7 +41,7 @@ namespace sanCore.ai
             List<int> answer = new List<int>();
             Decoder decoder = Encoding.UTF8.GetDecoder(); // one character can be spread over tokens
             char[] characters = new char[1024];
-            if (!Read(prompt, isCancelled, true))
+            if (!Read(prompt, _ => { }, isCancelled, true))
             {
                 return answer;
             }
@@ -71,7 +71,7 @@ namespace sanCore.ai
             return answer;
         }
 
-        private bool Read(IReadOnlyList<int> prompt, Func<bool> isCancelled, bool wantsLogits)
+        private bool Read(IReadOnlyList<int> prompt, Action<float> progress, Func<bool> isCancelled, bool wantsLogits)
         {
             int same = 0;
             while (same < seen.Count && same < prompt.Count && seen[same] == prompt[same])
@@ -102,6 +102,8 @@ namespace sanCore.ai
                 {
                     seen.Add(batch[i]);
                 }
+
+                progress((float)seen.Count / prompt.Count);
             }
 
             return true;
