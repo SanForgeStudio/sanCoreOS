@@ -43,6 +43,7 @@ namespace sanCore.core
 
         private static void Run(string input)
         {
+            Volumes.Refresh();
             CommandHistory.Add(input);
             string cmd = input.Split(" ")[0];
 
@@ -96,6 +97,31 @@ namespace sanCore.core
                     RunNote(argument);
                     break;
 
+                case "ls":
+                    FileCommands.List(argument);
+                    break;
+
+                case "cat":
+                    FileCommands.Show(argument);
+                    break;
+
+                case "disks":
+                    FileCommands.ListDisks();
+                    break;
+
+                case "net":
+                    Term.WriteLine("Network: " + Network.Status);
+                    if (Network.IsConnected)
+                    {
+                        Term.WriteLine("Address: " + Network.Config.Address);
+                    }
+
+                    break;
+
+                case "get":
+                    FileCommands.Get(argument);
+                    break;
+
                 case "clock":
                     ClockManager.ShowClock();
                     break;
@@ -139,6 +165,11 @@ namespace sanCore.core
                     Term.WriteLine("hello          - Greets the user.");
                     Term.WriteLine("adminaccess    - Enables admin mode.");
                     Term.WriteLine("adminlogout    - Disables admin mode.");
+                    Term.WriteLine("disks          - Lists disks and USB sticks, and whether saving is allowed.");
+                    Term.WriteLine("ls (path)      - Lists the files in a folder.");
+                    Term.WriteLine("cat (path)     - Shows a text file.");
+                    Term.WriteLine("net            - Shows the internet connection.");
+                    Term.WriteLine("get (address)  - Downloads a file into the current folder.");
                     Term.WriteLine("touch (path)   - Creates a file at specified path.");
                     Term.WriteLine("note create (name), note stop, note read (name)");
                     Term.WriteLine("               - Writes, saves and shows a note.");

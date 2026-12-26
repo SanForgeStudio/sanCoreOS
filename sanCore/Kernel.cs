@@ -69,6 +69,9 @@ namespace sanCore
                 error("The RAM disk could not be created. Notes and files are unavailable.");
             }
 
+            Volumes.Refresh();
+            Network.KeepConnected();
+
             if (DisplayManager.Primary == null)
             {
                 DesktopRequested = false;
@@ -102,6 +105,7 @@ namespace sanCore
             Console.Write(Command.Prompt);
             Console.ResetColor();
             Command.Execute(Console.ReadLine() ?? "");
+            Background.Wait();
         }
 
         public static void error(string msg)

@@ -19,6 +19,18 @@ namespace sanCore.gui
         public Color Color = Theme.Raised;
         public Color HoverColor = Theme.Hover;
         public int TextSize = Theme.Normal;
+        public bool Hidden;
+    }
+
+    /// <summary>A one-line text box. Click it to type in it.</summary>
+    public sealed class TextField
+    {
+        public Rectangle Area;
+        public string Text = "";
+        public string Hint = "";
+        public bool Hidden;
+        public Action OnEnter;
+        public Action OnEscape;
     }
 
     /// <summary>
@@ -38,6 +50,9 @@ namespace sanCore.gui
         public bool NeedsRedraw = true;
 
         protected readonly List<Button> Buttons = new List<Button>();
+
+        protected readonly List<TextField> Fields = new List<TextField>();
+        protected TextField Typing;
 
         private Button hovered;
         private Button pressed;
@@ -60,8 +75,21 @@ namespace sanCore.gui
         {
             NeedsRedraw = false;
             Draw(Surface);
+            foreach (TextField field in Fields)
+            {
+                if (!field.Hidden)
+                {
+                    DrawField(field);
+                }
+            }
+
             foreach (Button button in Buttons)
             {
+                if (button.Hidden)
+                {
+                    continue;
+                }
+
                 Theme.Fill(Surface, button == hovered ? button.HoverColor : button.Color, button.Area);
                 Theme.TextCentered(Surface, button.Label, Theme.Sans, button.TextSize, Theme.Text, button.Area);
             }
@@ -77,7 +105,61 @@ namespace sanCore.gui
             }
         }
 
-        public void MouseDown(int x, int y) => pressed = FindButton(x, y);
+        public void MouseDown(int x, int y)
+        {
+            pressed = FindButton(x, y);
+            if (pressed != null)
+            {
+                return;
+            }
+
+            NeedsRedraw = true;
+            Typing = Fields.Find(field => !field.Hidden && field.Area.Contains(x, y));
+            if (Typing == null)
+            {
+                Clicked(x, y);
+            }
+        }
+
+        public void HandleKey(KeyEvent key)
+        {
+            if (Typing == null)
+            {
+                KeyPressed(key);
+                return;
+            }
+
+            NeedsRedraw = true;
+            TextField field = Typing;
+            switch (key.Key)
+            {
+                case Key.Enter:
+                case Key.NumEnter:
+                    field.OnEnter?.Invoke();
+                    break;
+                case Key.Escape:
+                    Typing = null;
+                    field.OnEscape?.Invoke();
+                    break;
+                case Key.Backspace:
+                    if (field.Text.Length > 0)
+                    {
+                        field.Text = field.Text.Substring(0, field.Text.Length - 1);
+                    }
+
+                    break;
+                default:
+                    if (key.KeyChar >= ' ')
+                    {
+                        field.Text += key.KeyChar;
+                    }
+
+                    break;
+            }
+        }
+
+        /// <summary>Whether the window may close now. Return false to keep it open, for example with unsaved work.</summary>
+        public virtual bool AllowClose() => true;
 
         public void MouseUp(int x, int y)
         {
@@ -100,17 +182,45 @@ namespace sanCore.gui
         {
         }
 
+        /// <summary>A click that did not hit a button or a text field.</summary>
+        protected virtual void Clicked(int x, int y)
+        {
+        }
+
         public virtual void Scrolled(int lines)
         {
         }
 
         protected abstract void Draw(Canvas canvas);
 
+        private void DrawField(TextField field)
+        {
+            const int Padding = 10;
+            Rectangle area = field.Area;
+            Theme.Fill(Surface, Theme.Background, area);
+            Surface.DrawRectangle(field == Typing ? Theme.Accent : Theme.Border, area.X, area.Y, area.Width - 1, area.Height - 1);
+
+            if (field.Text == "" && field != Typing)
+            {
+                Theme.TextLeft(Surface, field.Hint, Theme.Sans, Theme.Normal, Theme.Muted, area.X + Padding, area);
+                return;
+            }
+
+            // Show the end of long text, where the typing happens
+            string text = field.Text + (field == Typing ? "|" : "");
+            while (text.Length > 1 && Theme.Sans.MeasureString(text, Theme.Normal) > area.Width - 2 * Padding)
+            {
+                text = text.Substring(1);
+            }
+
+            Theme.TextLeft(Surface, text, Theme.Sans, Theme.Normal, Theme.Text, area.X + Padding, area);
+        }
+
         private Button FindButton(int x, int y)
         {
             foreach (Button button in Buttons)
             {
-                if (button.Area.Contains(x, y))
+                if (!button.Hidden && button.Area.Contains(x, y))
                 {
                     return button;
                 }

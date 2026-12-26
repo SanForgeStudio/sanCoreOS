@@ -11,6 +11,7 @@ using Cosmos.Kernel.System.Diagnostics;
 using Cosmos.Kernel.System.Graphics;
 using Cosmos.Kernel.System.Input;
 using sanCore.apps;
+using sanCore.core;
 using sanCore.hardware;
 using Sys = Cosmos.Kernel.System;
 
@@ -27,6 +28,7 @@ namespace sanCore.gui
         private const int StartWidth = 116;
         private const int TaskButtonWidth = 150;
         private const int ClockWidth = 90;
+        private const int StatusWidth = 70;
         private const int MenuWidth = 230;
         private const int MenuRowHeight = 38;
         private const int FrameMs = 10;
@@ -64,12 +66,19 @@ namespace sanCore.gui
         private long toastUntil;
         private Dictionary<string, string> usbDevices;
 
+        /// <summary>The desktop on screen, for apps that open windows or show messages.</summary>
+        public static Desktop Current { get; private set; }
+
         public Desktop()
         {
+            Current = this;
             wallpaper = new Canvas(screen.Width, screen.Height);
             scene = new Canvas(screen.Width, screen.Height);
             menu = new List<MenuItem>
             {
+                new MenuItem { Label = "Files", Run = () => Open(new FilesApp()) },
+                new MenuItem { Label = "Notepad", Run = () => Open(new NotepadApp()) },
+                new MenuItem { Label = "Internet", Run = () => Open(new NetworkApp()) },
                 new MenuItem { Label = "Calculator", Run = () => Open(new CalculatorApp()) },
                 new MenuItem { Label = "Clock", Run = () => Open(new ClockApp()) },
                 new MenuItem { Label = "Devices", Run = () => Open(new DevicesApp()) },
@@ -98,6 +107,7 @@ namespace sanCore.gui
                 bool pointerMoved = HandleMouse();
                 HandleKeyboard();
                 HandleClock();
+                PollBackground();
 
                 if (Compose() || pointerMoved)
                 {
@@ -112,7 +122,7 @@ namespace sanCore.gui
             Console.Clear();
         }
 
-        private void Open(Window window)
+        public void Open(Window window)
         {
             // Cascade new windows, wrapping before they leave the screen
             int step = openedCount++ % 6;
@@ -133,6 +143,27 @@ namespace sanCore.gui
             }
 
             sceneChanged = true;
+        }
+
+        private void AskClose(Window window) => Guard(window, w =>
+        {
+            if (w.AllowClose())
+            {
+                Close(w);
+            }
+        });
+
+        private void PollBackground()
+        {
+            try
+            {
+                Background.Poll();
+            }
+            catch (Exception e)
+            {
+                Log.WriteString("[sanCore] background work failed: " + e + "\n");
+                ShowToast(e.Message);
+            }
         }
 
         private void Focus(Window window)
@@ -175,7 +206,7 @@ namespace sanCore.gui
             }
         }
 
-        private void ShowToast(string message)
+        public void ShowToast(string message)
         {
             toast = message;
             toastUntil = Environment.TickCount64 + ToastMs;
@@ -289,7 +320,7 @@ namespace sanCore.gui
 
             if (window.CloseArea.Contains(mouseX, mouseY))
             {
-                Close(window);
+                AskClose(window);
             }
             else if (window.MinimizeArea.Contains(mouseX, mouseY))
             {
@@ -304,7 +335,7 @@ namespace sanCore.gui
             else
             {
                 captured = window;
-                window.MouseDown(mouseX - window.X, mouseY - window.Y - Window.TitleHeight);
+                Guard(window, w => w.MouseDown(mouseX - w.X, mouseY - w.Y - Window.TitleHeight));
             }
         }
 
@@ -330,7 +361,7 @@ namespace sanCore.gui
             }
 
             int index = (mouseX - StartWidth) / TaskButtonWidth;
-            if (index < taskOrder.Count && mouseX < screen.Width - ClockWidth)
+            if (index < taskOrder.Count && mouseX < screen.Width - ClockWidth - StatusWidth)
             {
                 Window window = taskOrder[index];
                 if (window == Focused)
@@ -392,7 +423,7 @@ namespace sanCore.gui
                 {
                     if (Focused != null)
                     {
-                        Close(Focused);
+                        AskClose(Focused);
                     }
                 }
                 else if (key.Key == Key.Tab && key.Modifiers.HasFlag(ConsoleModifiers.Alt))
@@ -404,7 +435,7 @@ namespace sanCore.gui
                 }
                 else if (Focused != null)
                 {
-                    Guard(Focused, w => w.KeyPressed(key));
+                    Guard(Focused, w => w.HandleKey(key));
                 }
             }
         }
@@ -451,6 +482,8 @@ namespace sanCore.gui
             lastSecond = second;
             sceneChanged = true;
             WatchUsb();
+            Volumes.Refresh();
+            Network.KeepConnected();
             foreach (Window window in windows.ToArray())
             {
                 Guard(window, w => w.Tick());
@@ -569,7 +602,7 @@ namespace sanCore.gui
             {
                 Window window = taskOrder[i];
                 Rectangle area = new Rectangle(StartWidth + i * TaskButtonWidth + 4, TaskbarTop + 5, TaskButtonWidth - 8, TaskbarHeight - 10);
-                if (area.Right > screen.Width - ClockWidth)
+                if (area.Right > screen.Width - ClockWidth - StatusWidth)
                 {
                     break;
                 }
@@ -579,6 +612,8 @@ namespace sanCore.gui
             }
 
             Rectangle clock = new Rectangle(screen.Width - ClockWidth, TaskbarTop, ClockWidth, TaskbarHeight);
+            Rectangle online = new Rectangle(clock.X - StatusWidth, TaskbarTop, StatusWidth, TaskbarHeight);
+            Theme.TextCentered(scene, Network.IsConnected ? "Online" : "Offline", Theme.Sans, Theme.Small, Network.IsConnected ? Theme.Good : Theme.Muted, online);
             Theme.TextCentered(scene, DateTime.Now.ToString("HH:mm"), Theme.Bold, 17, Theme.Text, clock);
         }
 

@@ -11,6 +11,7 @@
   <ItemGroup>
     <PackageReference Include="Cosmos.Kernel" Version="3.0.105" />
     <PackageReference Include="Cosmos.Kernel.System" Version="3.0.105" />
+    <PackageReference Include="Cosmos.Network.Http" Version="3.0.0" />
   </ItemGroup>
 
   <ItemGroup>
