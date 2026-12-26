@@ -22,6 +22,8 @@ Here are a bunch of features that currently reside in sanCore, sanCore is still 
 
 - **Internet:** Wired network that sets itself up, and downloads over HTTPS.
 
+- **Build Your Own Apps:** Write programs in SanScript, the sanCore language, with the Code app: colors, Run and Stop, and errors shown on the line they are on. Programs can open windows, draw, use the mouse and save files. Saved programs show up in My apps. Start with the [language guide](docs/LANGUAGE.md) or one of the examples.
+
 - **Text Mode:** The original command line, from the start menu. Type `gui` to return.
 
 - **Information Display:** Retrieve system details.
@@ -43,9 +45,10 @@ Here are a bunch of features that currently reside in sanCore, sanCore is still 
 1. **Desktop and devices (done):** GUI, mouse, USB, device manager, calculator, clock, terminal.
 2. **Files and internet (done):** file manager, notepad, saving to disk and USB sticks, wired network and HTTPS.
 3. **Browser:** simple pages with text, links and images. No JavaScript, so sites like YouTube will not work.
-4. **Build your own apps:** a sanCore programming language and an IDE inside the OS.
-5. **Local AI:** small GGUF models on the processor, which learn by remembering what you tell them.
-6. **Voice and webcam:** needs drivers that Cosmos does not have yet, so this comes last.
+4. **Build your own apps (done):** the SanScript language and an IDE inside the OS.
+5. **Security toolkit (next):** terminal commands and apps to test your own network and systems.
+6. **Local AI:** small GGUF models on the processor, which learn by remembering what you tell them.
+7. **Voice and webcam:** needs drivers that Cosmos does not have yet, so this comes last.
 
 ## Building
 

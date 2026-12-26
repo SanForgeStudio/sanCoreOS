@@ -18,6 +18,8 @@
     <EmbeddedResource Include="Fonts/DejaVuSans.ttf" LogicalName="Sans" />
     <EmbeddedResource Include="Fonts/DejaVuSans-Bold.ttf" LogicalName="SansBold" />
     <EmbeddedResource Include="Fonts/DejaVuSansMono.ttf" LogicalName="Mono" />
+    <EmbeddedResource Include="Examples/*.san" LogicalName="example/%(Filename)" />
+    <EmbeddedResource Include="../docs/LANGUAGE.md" LogicalName="LanguageGuide" />
   </ItemGroup>
 
 </Project>

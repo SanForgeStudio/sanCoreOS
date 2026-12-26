@@ -363,7 +363,14 @@ namespace sanCore.apps
             }
             else
             {
-                NotepadApp.OpenFile(selected.Path);
+                if (ProgramLibrary.IsProgram(selected.Path))
+                {
+                    CodeApp.OpenFile(selected.Path);
+                }
+                else
+                {
+                    NotepadApp.OpenFile(selected.Path);
+                }
             }
         }
 

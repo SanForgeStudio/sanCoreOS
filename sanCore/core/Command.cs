@@ -122,6 +122,14 @@ namespace sanCore.core
                     FileCommands.Get(argument);
                     break;
 
+                case "apps":
+                    ProgramCommands.List();
+                    break;
+
+                case "run":
+                    ProgramCommands.Run(argument);
+                    break;
+
                 case "clock":
                     ClockManager.ShowClock();
                     break;
@@ -170,6 +178,8 @@ namespace sanCore.core
                     Term.WriteLine("cat (path)     - Shows a text file.");
                     Term.WriteLine("net            - Shows the internet connection.");
                     Term.WriteLine("get (address)  - Downloads a file into the current folder.");
+                    Term.WriteLine("apps           - Lists your programs and the examples.");
+                    Term.WriteLine("run (program)  - Starts a program. Ctrl+C stops it.");
                     Term.WriteLine("touch (path)   - Creates a file at specified path.");
                     Term.WriteLine("note create (name), note stop, note read (name)");
                     Term.WriteLine("               - Writes, saves and shows a note.");

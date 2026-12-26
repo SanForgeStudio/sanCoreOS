@@ -1,0 +1,53 @@
+# Hold the mouse button to paint. Click a color to use it.
+
+let colors = ["white", "red", "orange", "yellow", "green", "cyan", "blue", "purple"]
+let size = 40
+let brush = "white"
+let lastx = -1
+let lasty = -1
+
+window("Paint", 640, 440)
+drawbar()
+
+func drawbar()
+    for i = 0 to len(colors) - 1
+        rect(i * size, 0, size, size, colors[i])
+    end
+    button("Clear", width() - 90, 5, 80, 30)
+end
+
+func click(x, y)
+    if y < size
+        let i = floor(x / size)
+        if i < len(colors)
+            brush = colors[i]
+        else if inside(x, y, width() - 90, 5, 80, 30)
+            clear()
+            drawbar()
+        end
+    end
+end
+
+# sanCore calls update() about 30 times a second
+func update()
+    let x = mousex()
+    let y = mousey()
+    if not mousedown() or y < size + 4
+        lastx = -1
+        return
+    end
+
+    if lastx < 0
+        lastx = x
+        lasty = y
+    end
+
+    # Fill the way from the last place to here, so fast strokes have no gaps
+    let steps = max(abs(x - lastx), abs(y - lasty)) / 2 + 1
+    for i = 0 to steps
+        circle(lastx + (x - lastx) * i / steps, lasty + (y - lasty) * i / steps, 4, brush)
+    end
+    rect(0, size, width(), 4, "black")
+    lastx = x
+    lasty = y
+end

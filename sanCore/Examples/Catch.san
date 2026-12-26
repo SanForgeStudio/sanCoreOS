@@ -1,0 +1,69 @@
+# Catch the falling blocks. Move with the mouse or the arrow keys.
+
+let player = 180
+let lastmouse = -1
+let blocks = []
+let score = 0
+let lives = 3
+let frame = 0
+
+window("Catch", 400, 440)
+
+func update()
+    if lives == 0
+        return
+    end
+
+    let mouse = mousex()
+    if mouse >= 0 and mouse != lastmouse
+        player = mouse - 35
+        lastmouse = mouse
+    end
+    player = max(0, min(width() - 70, player))
+
+    frame = frame + 1
+    if frame % 30 == 1
+        push(blocks, {x: random(10, width() - 30), y: 0, speed: 4 + score / 8})
+    end
+
+    clear("#101018")
+    # From last to first, because blocks disappear on the way
+    for i = len(blocks) - 1 to 0 step -1
+        let b = blocks[i]
+        b.y = b.y + b.speed
+        rect(b.x, b.y, 20, 20, "orange")
+
+        if b.y > 385 and b.y < 415 and b.x > player - 20 and b.x < player + 70
+            score = score + 1
+            remove(blocks, i)
+        else if b.y > height()
+            lives = lives - 1
+            remove(blocks, i)
+        end
+    end
+
+    rect(player, 405, 70, 14, "red")
+    text("Score " + score, 12, 10)
+    text("Lives " + lives, width() - 70, 10)
+
+    if lives == 0
+        text("Game over", 110, 170, "white", 34)
+        button("Play again", 140, 240, 120, 36)
+    end
+end
+
+func key(k)
+    if k == "left"
+        player = player - 25
+    else if k == "right"
+        player = player + 25
+    end
+end
+
+func click(x, y)
+    if lives == 0 and inside(x, y, 140, 240, 120, 36)
+        blocks = []
+        score = 0
+        lives = 3
+    end
+end
