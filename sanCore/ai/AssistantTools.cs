@@ -57,7 +57,7 @@ namespace sanCore.ai
                         done(OpenApp(Argument("name"), view));
                         break;
                     case "list_files":
-                        view.Note("Looking in " + Argument("folder"));
+                        view.Note(Argument("folder") == "" ? "Looking at the disks" : "Looking in " + Argument("folder"));
                         done(ListFiles(Argument("folder")));
                         break;
                     case "read_file":

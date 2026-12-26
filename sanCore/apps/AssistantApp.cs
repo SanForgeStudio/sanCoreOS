@@ -166,6 +166,7 @@ namespace sanCore.apps
             {
                 AssistantState.NoModel => "",
                 AssistantState.Ready => Assistant.ModelName,
+                _ when pendingAnswer != null => "Waiting for your answer",
                 _ => Assistant.Activity + "...",
             };
             int width = Theme.Sans.MeasureString(status, Theme.Small);
