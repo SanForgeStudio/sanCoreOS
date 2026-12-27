@@ -1,0 +1,8 @@
+id: sanforge.pairs
+name: Pairs
+version: 1.0
+publisher: SanForge Studio
+description: Turn two cards at a time and remember where each number is.
+main: main.san
+symbol: 2
+color: #8a4fc0

@@ -1,0 +1,71 @@
+# Pairs: find the cards that belong together.
+let cards = []
+let found = []
+let picked = []
+let turns = 0
+let shownat = 0
+let colors = ["#e5484d", "#f5a524", "#4cc265", "#3fa7ff", "#b56cff", "#ff7ac0", "#30c7c0", "#a08060"]
+
+func reset()
+    let deck = []
+    for i = 0 to 7
+        push(deck, i)
+        push(deck, i)
+    end
+    cards = []
+    found = []
+    while len(deck) > 0
+        let place = random(0, len(deck) - 1)
+        push(cards, deck[place])
+        push(found, false)
+        remove(deck, place)
+    end
+    picked = []
+    turns = 0
+end
+
+func click(x, y)
+    if inside(x, y, 300, 10, 110, 30)
+        reset()
+        return nil
+    end
+    let place = floor((y - 50) / 100) * 4 + floor((x - 10) / 100)
+    if y < 50 or x < 10 or x >= 410 or place > 15 or len(picked) == 2 or found[place] or find(picked, place) >= 0
+        return nil
+    end
+    push(picked, place)
+    if len(picked) == 2
+        turns += 1
+        shownat = time()
+    end
+end
+
+func update()
+    if len(picked) == 2
+        if cards[picked[0]] == cards[picked[1]]
+            found[picked[0]] = true
+            found[picked[1]] = true
+            picked = []
+        else if time() - shownat > 900
+            picked = []
+        end
+    end
+
+    clear("#171a21")
+    text(find(found, false) < 0 and "Done in " + turns + " turns!" or "Turns: " + turns, 14, 14, "white", 18)
+    button("New game", 300, 10, 110, 30)
+    for place = 0 to 15
+        let x = 14 + place % 4 * 100
+        let y = 54 + floor(place / 4) * 100
+        if found[place] or find(picked, place) >= 0
+            rect(x, y, 92, 92, colors[cards[place]])
+            text(cards[place] + 1, x + 36, y + 26, "white", 34)
+        else
+            rect(x, y, 92, 92, "#3c4353")
+            rect(x + 8, y + 8, 76, 76, "#323847")
+        end
+    end
+end
+
+window("Pairs", 420, 460)
+reset()

@@ -14,13 +14,17 @@
 
 Here are a bunch of features that currently reside in sanCore, sanCore is still a simple yet fun system.
 
-- **Desktop:** Windows, taskbar, start menu and mouse, with a calculator, a clock and a terminal.
+- **Desktop:** Icons, windows, a taskbar, a start menu with search, right-click menus and a Recycle Bin. With Settings for the screen, network, colors, apps, time and disks.
 
 - **USB and Device Recognition:** USB keyboards, mice, hubs and storage are recognised, also when plugged in while running. The Devices app lists all hardware sanCore finds and whether it has a driver.
 
 - **Files:** A file manager and notepad for FAT32 disks and USB sticks. Disks open read-only until you press "Allow saving". Press "Finish saving" before pulling a stick out.
 
-- **Internet:** Wired network that sets itself up, and downloads over HTTPS.
+- **Internet:** Wired network that sets itself up, and a browser with tables, forms, pictures (PNG and JPEG), favorites and downloads. It does not run JavaScript or keep cookies, so sites that need those do not work.
+
+- **App Store:** Install apps and games with a click, or open a `.sanapp` file from anywhere. Make your own with "Make app file" in My apps. In the terminal: `store`, `install` and `uninstall`. See [apps and the store](docs/APPS.md).
+
+- **Graphics Drivers:** For Intel processors with built-in graphics (2nd to 14th generation Core), AMD Ryzen 7000 and 9000 built-in graphics, VMware and virtio. Every other card, NVIDIA too, shows the picture without its own driver. These come with Cosmos. Settings > System shows which one is in use.
 
 - **Build Your Own Apps:** Write programs in SanScript, the sanCore language, with the Code app: colors, Run and Stop, and errors shown on the line they are on. Programs can open windows, draw, use the mouse and save files. Saved programs show up in My apps. Start with the [language guide](docs/LANGUAGE.md) or one of the examples.
 
@@ -51,8 +55,9 @@ Here are a bunch of features that currently reside in sanCore, sanCore is still 
 3. **Build your own apps (done):** the SanScript language and an IDE inside the OS.
 4. **Security toolkit (done):** terminal commands and an app to test your own network and systems.
 5. **Local AI agent (done):** a small GGUF model on the processor, which remembers what you tell it and can use the OS.
-6. **Browser (next):** simple pages with text, links and images. No JavaScript, so sites like YouTube will not work.
-7. **Voice and webcam:** needs drivers that Cosmos does not have yet, so this comes last.
+6. **Desktop like you know it (done):** desktop icons, Recycle Bin, Settings, App Store, installable apps, and a browser.
+7. **Windows programs (next):** find out which simple .exe files can run, starting with programs for the command line.
+8. **Voice and webcam:** needs drivers that Cosmos does not have yet, so this comes last.
 
 ## Building
 
@@ -83,6 +88,10 @@ What it learns is a plain text file, `ai/memory.txt`, on the first disk where yo
 The desktop:
 
 ![sanCore desktop](docs/desktop.png)
+
+The browser:
+
+![Internet app](docs/browser.png)
 
 The security tools:
 

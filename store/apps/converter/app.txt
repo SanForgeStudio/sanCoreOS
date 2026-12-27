@@ -1,0 +1,8 @@
+id: sanforge.converter
+name: Converter
+version: 1.0
+publisher: SanForge Studio
+description: Length, weight, temperature and data sizes, from one unit to another.
+main: main.san
+symbol: ~
+color: #b08a1e

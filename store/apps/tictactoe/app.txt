@@ -1,0 +1,8 @@
+id: sanforge.tictactoe
+name: Tic-tac-toe
+version: 1.0
+publisher: SanForge Studio
+description: Three in a row, against sanCore or a friend.
+main: main.san
+symbol: #
+color: #3568b8

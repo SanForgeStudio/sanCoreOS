@@ -1,0 +1,87 @@
+id: sanforge.breakout
+name: Breakout
+version: 1.0
+publisher: SanForge Studio
+description: Break every brick with the ball. Mouse or arrow keys.
+main: main.san
+symbol: =
+color: #c8642c
+file: breakout.sanapp
+sha256: 9b8b812a56a6ffce41494c8654e603252be13fc1df8fca8f0647b769f813b646
+---
+id: sanforge.calendar
+name: Calendar
+version: 1.0
+publisher: SanForge Studio
+description: The month at a glance, with a note for every day.
+main: main.san
+symbol: 7
+color: #c04a5a
+file: calendar.sanapp
+sha256: 709cf9d87ddf8a7c7e91e9c96f2dfb3b075b8cb64d35a8cdbd5f18fe4343de08
+---
+id: sanforge.converter
+name: Converter
+version: 1.0
+publisher: SanForge Studio
+description: Length, weight, temperature and data sizes, from one unit to another.
+main: main.san
+symbol: ~
+color: #b08a1e
+file: converter.sanapp
+sha256: 5495dd09e7fc66eb304810bb5be20fb9c675f4ecdb9cda05b85efed34cc30506
+---
+id: sanforge.minesweeper
+name: Minesweeper
+version: 1.0
+publisher: SanForge Studio
+description: Find every safe square. The numbers tell how many mines touch it.
+main: main.san
+symbol: *
+color: #5b6472
+file: minesweeper.sanapp
+sha256: 71ba68b0d90e138227c0d97f39bb98938c276497c37eebde634bf96865b6c642
+---
+id: sanforge.pairs
+name: Pairs
+version: 1.0
+publisher: SanForge Studio
+description: Turn two cards at a time and remember where each number is.
+main: main.san
+symbol: 2
+color: #8a4fc0
+file: pairs.sanapp
+sha256: 812f1966b8f7af5846795897e0a566ca20f4f528af14516889a73a0a0aa10afd
+---
+id: sanforge.snake
+name: Snake
+version: 1.0
+publisher: SanForge Studio
+description: Eat, grow, and stay out of your own way.
+main: main.san
+symbol: §
+color: #3a9a4c
+file: snake.sanapp
+sha256: eedcd063ade59ac83a429e8426071cec4315a38c3d62fcd75bb672b807f64fed
+---
+id: sanforge.stopwatch
+name: Stopwatch
+version: 1.0
+publisher: SanForge Studio
+description: A stopwatch with laps, and a timer that counts down.
+main: main.san
+symbol: !
+color: #2f8f8a
+file: stopwatch.sanapp
+sha256: 3cd7109ac617a4257e0f1670ae669ec01e85ab04ac739f15f5af454dd3318c54
+---
+id: sanforge.tictactoe
+name: Tic-tac-toe
+version: 1.0
+publisher: SanForge Studio
+description: Three in a row, against sanCore or a friend.
+main: main.san
+symbol: #
+color: #3568b8
+file: tictactoe.sanapp
+sha256: 5d879537c3e6b5648ff549e7c2dd9c850a9116a0c36cea6683ae564d6b162ea8

@@ -1,0 +1,129 @@
+# Tic-tac-toe against sanCore, or with two players.
+let board = ["", "", "", "", "", "", "", "", ""]
+let lines = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]]
+let turn = "X"
+let two = false
+let message = "You are X"
+
+func winner()
+    for row in lines
+        if board[row[0]] != "" and board[row[0]] == board[row[1]] and board[row[1]] == board[row[2]]
+            return board[row[0]]
+        end
+    end
+    if find(board, "") < 0
+        return "nobody"
+    end
+    return nil
+end
+
+# The last open square of a line where 'who' has the other two, or -1
+func gap(who)
+    for row in lines
+        let own = 0
+        let free = -1
+        for place in row
+            if board[place] == who
+                own += 1
+            else if board[place] == ""
+                free = place
+            end
+        end
+        if own == 2 and free >= 0
+            return free
+        end
+    end
+    return -1
+end
+
+func think()
+    let place = gap("O")
+    if place < 0
+        place = gap("X")
+    end
+    if place < 0 and board[4] == ""
+        place = 4
+    end
+    while place < 0
+        let any = random(0, 8)
+        if board[any] == ""
+            place = any
+        end
+    end
+    board[place] = "O"
+end
+
+func reset()
+    for i = 0 to 8
+        board[i] = ""
+    end
+    turn = "X"
+    message = "You are X"
+    if two
+        message = "X begins"
+    end
+end
+
+func check()
+    let won = winner()
+    if won == "nobody"
+        message = "A draw. Click New game"
+    else if won
+        message = won + " wins!"
+    end
+    return won
+end
+
+func click(x, y)
+    if inside(x, y, 10, 350, 130, 34)
+        reset()
+        return nil
+    end
+    if inside(x, y, 160, 350, 130, 34)
+        two = not two
+        reset()
+        return nil
+    end
+    let place = floor(y / 100) * 3 + floor(x / 100)
+    if y >= 300 or winner() or board[place] != ""
+        return nil
+    end
+    board[place] = turn
+    if check()
+        return nil
+    end
+    if two
+        turn = turn == "X" and "O" or "X"
+        message = turn + " to play"
+    else
+        think()
+        check()
+    end
+end
+
+func update()
+    clear("#171a21")
+    for i = 1 to 2
+        rect(i * 100 - 2, 10, 4, 280, "#3c4353")
+        rect(10, i * 100 - 2, 280, 4, "#3c4353")
+    end
+    for place = 0 to 8
+        let x = place % 3 * 100 + 50
+        let y = floor(place / 3) * 100 + 50
+        if board[place] == "O"
+            circle(x, y, 30, "#5aa2ff")
+            circle(x, y, 22, "#171a21")
+        else if board[place] == "X"
+            for i = -3 to 3
+                line(x - 26 + i, y - 26, x + 26 + i, y + 26, "#ff6b6b")
+                line(x + 26 + i, y - 26, x - 26 + i, y + 26, "#ff6b6b")
+            end
+        end
+    end
+    text(message, 12, 314, "white", 17)
+    button("New game", 10, 350, 130, 34)
+    button(two and "2 players" or "Against sanCore", 160, 350, 130, 34)
+end
+
+window("Tic-tac-toe", 300, 394)
+reset()

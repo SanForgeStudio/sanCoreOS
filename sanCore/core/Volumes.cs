@@ -5,6 +5,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.IO;
 using Cosmos.Kernel.System.Diagnostics;
 using Cosmos.Kernel.System.FileSystem;
 using Cosmos.Kernel.System.FileSystem.Fat;
@@ -31,11 +32,15 @@ namespace sanCore.core
     {
         private const string FatName = "fat";
         private const ulong BytesPerMB = 1024 * 1024;
+        private const string AlwaysFileName = "always-allow-saving.txt";
 
         private static readonly List<Volume> volumes = new List<Volume>();
         private static bool initialized;
 
         public static IReadOnlyList<Volume> All => volumes;
+
+        /// <summary>Goes up when disks come or go.</summary>
+        public static int Version { get; private set; }
 
         /// <summary>Picks up disks that came or went. Returns true when the list changed.</summary>
         public static bool Refresh()
@@ -80,8 +85,13 @@ namespace sanCore.core
                 volume.IsMounted = Mount(volume, MountFlags.ReadOnly);
                 volumes.Add(volume);
                 changed = true;
+                if (IsAlwaysWritable(volume))
+                {
+                    SetWritable(volume, true);
+                }
             }
 
+            Version += changed ? 1 : 0;
             return changed;
         }
 
@@ -107,6 +117,21 @@ namespace sanCore.core
             return volume.CanWrite == writable && volume.IsMounted;
         }
 
+        /// <summary>Whether the user allowed saving on this disk after every restart. The disk itself remembers it.</summary>
+        public static bool IsAlwaysWritable(Volume volume) => volume.Partition != null && volume.IsMounted && File.Exists(AlwaysPath(volume));
+
+        public static void SetAlwaysWritable(Volume volume, bool always)
+        {
+            if (!always)
+            {
+                File.Delete(AlwaysPath(volume));
+                return;
+            }
+
+            Directory.CreateDirectory(FileTools.Parent(AlwaysPath(volume)));
+            File.WriteAllText(AlwaysPath(volume), "sanCore may save on this disk after every restart. Delete this file to stop that.\n");
+        }
+
         /// <summary>Free and total space in MB, or null when the volume cannot tell.</summary>
         public static (ulong Free, ulong Total)? Space(Volume volume)
         {
@@ -117,6 +142,8 @@ namespace sanCore.core
 
             return (stats.AvailableBlocks * stats.BlockSize / BytesPerMB, stats.Blocks * stats.BlockSize / BytesPerMB);
         }
+
+        private static string AlwaysPath(Volume volume) => FileTools.Join(FileTools.Join(volume.Path, Settings.FolderName), AlwaysFileName);
 
         private static bool Mount(Volume volume, MountFlags flags)
         {

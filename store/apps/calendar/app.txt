@@ -1,0 +1,8 @@
+id: sanforge.calendar
+name: Calendar
+version: 1.0
+publisher: SanForge Studio
+description: The month at a glance, with a note for every day.
+main: main.san
+symbol: 7
+color: #c04a5a

@@ -1,0 +1,120 @@
+# Snake. Arrow keys or W A S D steer, space starts again.
+let cell = 20
+let columns = 24
+let rows = 16
+let top = 40
+let snake = []
+let way = [1, 0]
+let turns = []
+let apple = [0, 0]
+let score = 0
+let best = num(readfile("best.txt") or "0") or 0
+let over = false
+let lastmove = 0
+
+func taken(x, y)
+    for part in snake
+        if part[0] == x and part[1] == y
+            return true
+        end
+    end
+    return false
+end
+
+func newapple()
+    apple = [random(0, columns - 1), random(0, rows - 1)]
+    while taken(apple[0], apple[1])
+        apple = [random(0, columns - 1), random(0, rows - 1)]
+    end
+end
+
+func start()
+    snake = [[6, 8], [5, 8], [4, 8]]
+    way = [1, 0]
+    turns = []
+    score = 0
+    over = false
+    newapple()
+end
+
+func move()
+    if len(turns) > 0
+        let next = turns[0]
+        remove(turns, 0)
+        # Turning straight back would be a crash
+        if next[0] + way[0] != 0 or next[1] + way[1] != 0
+            way = next
+        end
+    end
+    let x = snake[0][0] + way[0]
+    let y = snake[0][1] + way[1]
+    if x < 0 or y < 0 or x >= columns or y >= rows or taken(x, y)
+        over = true
+        if score > best
+            best = score
+            writefile("best.txt", str(best))
+        end
+        return nil
+    end
+    insert(snake, 0, [x, y])
+    if x == apple[0] and y == apple[1]
+        score += 1
+        newapple()
+    else
+        pop(snake)
+    end
+end
+
+func turn(x, y)
+    if len(turns) < 3
+        push(turns, [x, y])
+    end
+end
+
+func key(k)
+    if k == "left" or k == "a"
+        turn(-1, 0)
+    else if k == "right" or k == "d"
+        turn(1, 0)
+    else if k == "up" or k == "w"
+        turn(0, -1)
+    else if k == "down" or k == "s"
+        turn(0, 1)
+    else if k == "space" and over
+        start()
+    end
+end
+
+func click(x, y)
+    if over
+        start()
+    end
+end
+
+func update()
+    # Faster with every five apples
+    let pause = max(60, 140 - floor(score / 5) * 12)
+    if not over and time() - lastmove >= pause
+        lastmove = time()
+        move()
+    end
+
+    clear("#14161c")
+    rect(0, 0, width(), top, "#22262f")
+    text("Score " + score, 12, 10, "white", 17)
+    text("Best " + best, width() - 110, 10, "#9aa2b1", 17)
+    circle(apple[0] * cell + 10, top + apple[1] * cell + 10, 8, "#e5484d")
+    for part in snake
+        rect(part[0] * cell + 1, top + part[1] * cell + 1, cell - 2, cell - 2, "#4cc265")
+    end
+    let head = snake[0]
+    rect(head[0] * cell + 1, top + head[1] * cell + 1, cell - 2, cell - 2, "#a5e8b1")
+    if over
+        rect(90, 160, 300, 90, "#22262f")
+        text("Game over", 175, 172, "white", 24)
+        text("Press space to play again", 142, 212, "#9aa2b1", 15)
+    end
+end
+
+window("Snake", columns * cell, top + rows * cell)
+start()

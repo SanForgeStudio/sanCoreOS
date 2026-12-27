@@ -170,7 +170,7 @@ namespace sanCore.lang
             add("time", 0, 0, (vm, a) => Value.Of(Math.Floor(vm.Milliseconds)));
             add("now", 0, 0, (vm, a) =>
             {
-                DateTime now = DateTime.Now;
+                DateTime now = vm.Host.Now;
                 return Value.Of(new Dictionary<string, Value>
                 {
                     { "year", Value.Of((double)now.Year) },

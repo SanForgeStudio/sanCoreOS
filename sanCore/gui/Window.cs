@@ -7,6 +7,7 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using Cosmos.Kernel.System.Graphics;
+using Cosmos.Kernel.System.Graphics.Fonts;
 using Cosmos.Kernel.System.Input;
 
 namespace sanCore.gui
@@ -19,6 +20,7 @@ namespace sanCore.gui
         public Color Color = Theme.Raised;
         public Color HoverColor = Theme.Hover;
         public int TextSize = Theme.Normal;
+        public TrueTypeFont Font = Theme.Sans;
         public bool Hidden;
     }
 
@@ -95,8 +97,8 @@ namespace sanCore.gui
                     continue;
                 }
 
-                Theme.Fill(Surface, button == hovered ? button.HoverColor : button.Color, button.Area);
-                Theme.TextCentered(Surface, button.Label, Theme.Sans, button.TextSize, Theme.Text, button.Area);
+                Theme.Fill(Surface, IsSame(button, hovered) ? button.HoverColor : button.Color, button.Area);
+                Theme.TextCentered(Surface, button.Label, button.Font, button.TextSize, Theme.Text, button.Area);
             }
         }
 
@@ -174,13 +176,15 @@ namespace sanCore.gui
             PointerIsDown = false;
 
             // Like on any desktop, a click counts only when it is released where it started
-            Button target = pressed;
-            pressed = null;
-            if (target != null && target == FindButton(x, y))
+            Button target = FindButton(x, y);
+            if (IsSame(target, pressed))
             {
                 NeedsRedraw = true;
+                pressed = null;
                 target.OnClick();
             }
+
+            pressed = null;
         }
 
         /// <summary>Called every frame, so keep it quick.</summary>
@@ -201,6 +205,9 @@ namespace sanCore.gui
         protected virtual void Clicked(int x, int y)
         {
         }
+
+        /// <summary>A right click. Returns what the menu there should offer, or null for no menu.</summary>
+        public virtual IReadOnlyList<MenuItem> RightClicked(int x, int y) => null;
 
         public virtual void Scrolled(int lines)
         {
@@ -246,6 +253,10 @@ namespace sanCore.gui
 
             Theme.TextLeft(Surface, text, Theme.Sans, Theme.Normal, Theme.Text, area.X + Padding, area);
         }
+
+        /// <summary>Some windows make their buttons again every second, also halfway through a click.</summary>
+        private static bool IsSame(Button button, Button other)
+            => button != null && other != null && button.Area == other.Area && button.Label == other.Label;
 
         private Button FindButton(int x, int y)
         {

@@ -1,0 +1,121 @@
+# Calendar with a note for every day. The notes are in notes.txt.
+let names = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+let days = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"]
+let today = now()
+let year = today.year
+let month = today.month
+let chosen = today.day
+let notes = {}
+let problem = ""
+
+func load()
+    for row in split(readfile("notes.txt") or "", "\n")
+        let place = find(row, " ")
+        if place > 0
+            notes[sub(row, 0, place)] = trim(sub(row, place + 1))
+        end
+    end
+end
+
+func save()
+    let rows = []
+    for date in notes
+        if notes[date] != ""
+            push(rows, date + " " + notes[date])
+        end
+    end
+    writefile("notes.txt", join(sort(rows), "\n"))
+end
+
+func daysin(y, m)
+    if m == 2
+        let leap = (y % 4 == 0 and y % 100 != 0) or y % 400 == 0
+        return leap and 29 or 28
+    end
+    return (m == 4 or m == 6 or m == 9 or m == 11) and 30 or 31
+end
+
+# 0 is Monday
+func weekday(y, m, d)
+    let shift = [0, 3, 2, 5, 0, 3, 5, 1, 4, 6, 2, 4]
+    if m < 3
+        y = y - 1
+    end
+    let sunday = (y + floor(y / 4) - floor(y / 100) + floor(y / 400) + shift[m - 1] + d) % 7
+    return (sunday + 6) % 7
+end
+
+func date(d)
+    return year + "-" + month + "-" + d
+end
+
+func go(months)
+    save()
+    month += months
+    if month == 0
+        month = 12
+        year -= 1
+    else if month == 13
+        month = 1
+        year += 1
+    end
+    chosen = 1
+end
+
+func click(x, y)
+    if inside(x, y, 14, 12, 40, 32)
+        go(-1)
+    else if inside(x, y, 366, 12, 40, 32)
+        go(1)
+    else if y >= 84 and y < 84 + 6 * 44
+        let place = floor((y - 84) / 44) * 7 + floor((x - 14) / 56) - weekday(year, month, 1) + 1
+        if x >= 14 and x < 406 and place >= 1 and place <= daysin(year, month)
+            save()
+            chosen = place
+        end
+    end
+end
+
+func key(k)
+    let note = notes[date(chosen)] or ""
+    if k == "backspace"
+        note = sub(note, 0, max(0, len(note) - 1))
+    else if k == "space"
+        note = note + " "
+    else if k == "enter"
+        save()
+        return nil
+    else if len(k) == 1 and len(note) < 46
+        note = note + k
+    end
+    notes[date(chosen)] = note
+end
+
+func update()
+    clear("#171a21")
+    button("<", 14, 12, 40, 32)
+    button(">", 366, 12, 40, 32)
+    text(names[month - 1] + " " + year, 130, 16, "white", 21)
+    for i = 0 to 6
+        text(days[i], 30 + i * 56, 58, "#9aa2b1", 15)
+    end
+    let first = weekday(year, month, 1)
+    for d = 1 to daysin(year, month)
+        let place = first + d - 1
+        let x = 14 + place % 7 * 56
+        let y = 84 + floor(place / 7) * 44
+        let istoday = d == today.day and month == today.month and year == today.year
+        rect(x, y, 52, 40, d == chosen and "#c04a5a" or "#262a34")
+        text(d, x + 8, y + 9, istoday and "#ffd76a" or "white", 17)
+        if (notes[date(d)] or "") != ""
+            circle(x + 42, y + 10, 4, "#ffd76a")
+        end
+    end
+    rect(14, 356, 392, 34, "#0f1116")
+    let note = notes[date(chosen)] or ""
+    text(note + "|", 22, 363, "white", 15)
+    text("Type a note for day " + chosen + ". Enter saves it.", 14, 398, "#9aa2b1", 13)
+end
+
+window("Calendar", 420, 424)
+load()

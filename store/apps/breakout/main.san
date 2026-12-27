@@ -1,0 +1,137 @@
+# Breakout. The paddle follows the mouse, or the arrow keys.
+let bricks = []
+let colors = ["#ff5d5d", "#ff9d4a", "#ffd24a", "#58c26a", "#5aa2ff"]
+let paddle = 200
+let bx = 240
+let by = 300
+let vx = 3
+let vy = -5
+let lives = 3
+let score = 0
+let level = 1
+let state = "ready"
+let lastmouse = -1
+
+func fill()
+    bricks = []
+    for row = 0 to 4
+        for column = 0 to 9
+            push(bricks, {x: column * 48 + 2, y: 50 + row * 20, color: colors[row]})
+        end
+    end
+end
+
+func ready()
+    state = "ready"
+    bx = paddle + 40
+    by = 338
+end
+
+func launch()
+    if state == "over"
+        lives = 3
+        score = 0
+        level = 1
+        fill()
+        ready()
+    else if state == "ready"
+        state = "playing"
+        vx = random(0, 1) == 0 and -3 or 3
+        vy = -4 - level * 0.6
+    end
+end
+
+func click(x, y)
+    launch()
+end
+
+func key(k)
+    if k == "space"
+        launch()
+    else if k == "left"
+        paddle = max(0, paddle - 36)
+    else if k == "right"
+        paddle = min(400, paddle + 36)
+    end
+end
+
+func bounce()
+    for i = 0 to len(bricks) - 1
+        let brick = bricks[i]
+        if inside(bx, by, brick.x - 6, brick.y - 6, 56, 28)
+            # From the side or from above and below?
+            if bx < brick.x - 2 or bx > brick.x + 46
+                vx = -vx
+            else
+                vy = -vy
+            end
+            remove(bricks, i)
+            score += 10
+            return nil
+        end
+    end
+end
+
+func move()
+    bx += vx
+    by += vy
+    if bx < 7
+        vx = abs(vx)
+    else if bx > 473
+        vx = -abs(vx)
+    end
+    if by < 42
+        vy = abs(vy)
+    end
+    if vy > 0 and by >= 342 and by < 358 and bx > paddle - 6 and bx < paddle + 86
+        vy = -abs(vy)
+        vx = (bx - paddle - 40) / 8
+    end
+    bounce()
+    if by > 380
+        lives -= 1
+        if lives == 0
+            state = "over"
+        else
+            ready()
+        end
+    end
+    if len(bricks) == 0
+        level += 1
+        fill()
+        ready()
+    end
+end
+
+func update()
+    # Only when the mouse moves, so that the keys keep working too
+    if mousex() >= 0 and mousex() != lastmouse
+        lastmouse = mousex()
+        paddle = min(400, max(0, lastmouse - 40))
+    end
+    if state == "ready"
+        bx = paddle + 40
+    else if state == "playing"
+        move()
+    end
+
+    clear("#12141a")
+    rect(0, 0, 480, 34, "#22262f")
+    text("Score " + score, 12, 8, "white", 16)
+    text("Level " + level, 210, 8, "white", 16)
+    text("Lives " + lives, 400, 8, "white", 16)
+    for brick in bricks
+        rect(brick.x, brick.y, 44, 16, brick.color)
+    end
+    rect(paddle, 348, 80, 10, "#e8eaf0")
+    circle(bx, by, 6, "white")
+    if state == "ready"
+        text("Click or press space", 160, 220, "#9aa2b1", 17)
+    else if state == "over"
+        text("Game over. Click to play again", 116, 220, "white", 18)
+    end
+end
+
+window("Breakout", 480, 380)
+fill()
+ready()

@@ -1,0 +1,198 @@
+# Minesweeper. The first click is always safe.
+let size = 30
+let columns = 14
+let rows = 10
+let mines = 20
+let top = 50
+let mine = []
+let touching = [] # how many mines are next to each square
+let open = []
+let flag = []
+let placed = false
+let state = "playing"
+let flagging = false
+let started = 0
+let ended = 0
+let colors = ["white", "#5aa2ff", "#58c26a", "#ff6b6b", "#b98aff", "#ffb14a", "#4ad0d0", "#ff8ad0", "#ffffff"]
+
+func reset()
+    mine = []
+    open = []
+    flag = []
+    for i = 1 to columns * rows
+        push(mine, false)
+        push(open, false)
+        push(flag, false)
+    end
+    placed = false
+    state = "playing"
+end
+
+func around(place)
+    let x = place % columns
+    let y = floor(place / columns)
+    let found = []
+    for dy = -1 to 1
+        for dx = -1 to 1
+            let nx = x + dx
+            let ny = y + dy
+            if (dx != 0 or dy != 0) and nx >= 0 and ny >= 0 and nx < columns and ny < rows
+                push(found, ny * columns + nx)
+            end
+        end
+    end
+    return found
+end
+
+func count(place)
+    let number = 0
+    for next in around(place)
+        if mine[next]
+            number += 1
+        end
+    end
+    return number
+end
+
+func placemines(safe)
+    let near = around(safe)
+    let left = mines
+    while left > 0
+        let place = random(0, columns * rows - 1)
+        if not mine[place] and place != safe and find(near, place) < 0
+            mine[place] = true
+            left -= 1
+        end
+    end
+    touching = []
+    for place = 0 to columns * rows - 1
+        push(touching, count(place))
+    end
+    placed = true
+    started = time()
+end
+
+func openfrom(first)
+    let waiting = [first]
+    while len(waiting) > 0
+        let place = pop(waiting)
+        if not open[place] and not flag[place]
+            open[place] = true
+            if touching[place] == 0
+                for next in around(place)
+                    if not open[next]
+                        push(waiting, next)
+                    end
+                end
+            end
+        end
+    end
+end
+
+func iswon()
+    for i = 0 to columns * rows - 1
+        if not mine[i] and not open[i]
+            return false
+        end
+    end
+    return true
+end
+
+func finish(result)
+    state = result
+    ended = time()
+end
+
+func click(x, y)
+    if inside(x, y, 10, 10, 110, 30)
+        reset()
+        return nil
+    end
+    if inside(x, y, 130, 10, 130, 30)
+        flagging = not flagging
+        return nil
+    end
+    if y < top or state != "playing"
+        return nil
+    end
+    let place = floor((y - top) / size) * columns + floor(x / size)
+    if place < 0 or place >= columns * rows or open[place]
+        return nil
+    end
+    if flagging
+        flag[place] = not flag[place]
+        return nil
+    end
+    if flag[place]
+        return nil
+    end
+    if not placed
+        placemines(place)
+    end
+    if mine[place]
+        finish("lost")
+    else
+        openfrom(place)
+        if iswon()
+            finish("won")
+        end
+    end
+end
+
+func key(k)
+    if k == "f"
+        flagging = not flagging
+    else if k == "n"
+        reset()
+    end
+end
+
+func update()
+    clear("#1b1d24")
+    button("New game", 10, 10, 110, 30)
+    if flagging
+        button("Flags: on (F)", 130, 10, 130, 30)
+    else
+        button("Flags: off (F)", 130, 10, 130, 30)
+    end
+    let flags = 0
+    for place = 0 to columns * rows - 1
+        let x = place % columns * size
+        let y = top + floor(place / columns) * size
+        if open[place]
+            rect(x + 1, y + 1, size - 2, size - 2, "#2a2d37")
+            let number = touching[place]
+            if number > 0
+                text(number, x + 10, y + 5, colors[number], 17)
+            end
+        else
+            rect(x + 1, y + 1, size - 2, size - 2, "#4a5060")
+            if state != "playing" and mine[place]
+                circle(x + 15, y + 15, 8, "#ff5d5d")
+            else if flag[place]
+                line(x + 11, y + 7, x + 11, y + 23, "white")
+                rect(x + 12, y + 7, 10, 8, "#ff5d5d")
+            end
+        end
+        if flag[place]
+            flags += 1
+        end
+    end
+    let seconds = 0
+    if placed
+        seconds = floor((time() - started) / 1000)
+        if state != "playing"
+            seconds = floor((ended - started) / 1000)
+        end
+    end
+    let words = (mines - flags) + " mines, " + seconds + " s"
+    if state == "won"
+        words = "You won in " + seconds + " s!"
+    else if state == "lost"
+        words = "Boom!"
+    end
+    text(words, 272, 15, "white", 16)
+end
+
+window("Minesweeper", columns * size, top + rows * size)
+reset()
