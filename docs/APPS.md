@@ -18,7 +18,7 @@ In the terminal: `store`, `install Snake`, `install /usb0p0/MyApp.sanapp` and
 An app is a SanScript program. It can use its own window and the files in its
 own folder, and nothing else.
 
-Windows `.exe` files do not work.
+Some Windows `.exe` files work too: see [Windows programs](WINDOWS.md).
 
 ## Making an app
 

@@ -5,6 +5,7 @@
 
 using System;
 using System.IO;
+using sanCore.apps;
 using sanCore.commands;
 using Sys = Cosmos.Kernel.System;
 
@@ -227,7 +228,7 @@ namespace sanCore.core
                     Term.WriteLine("net            - Shows the internet connection.");
                     Term.WriteLine("get (address)  - Downloads a file into the current folder.");
                     Term.WriteLine("apps           - Lists your programs and the examples.");
-                    Term.WriteLine("run (program)  - Starts a program. Ctrl+C stops it.");
+                    Term.WriteLine("run (program)  - Starts a program, also a Windows .exe for the command line. Ctrl+C stops it.");
                     Term.WriteLine("store  - Lists the apps in the App Store.");
                     Term.WriteLine("install (app or file)  - Installs an app from the store, or a .sanapp file.");
                     Term.WriteLine("uninstall (app)  - Moves an app to the Recycle Bin.");
@@ -267,7 +268,7 @@ namespace sanCore.core
                     break;
 
                 default:
-                    if (!string.IsNullOrWhiteSpace(input))
+                    if (!string.IsNullOrWhiteSpace(input) && !WindowsRun.TryStart(input, Term.Output))
                     {
                         Kernel.error(cmd + " is not recognized as a command");
                     }
