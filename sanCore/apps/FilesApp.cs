@@ -396,6 +396,10 @@ namespace sanCore.apps
             {
                 CodeApp.OpenFile(path);
             }
+            else if (WindowsRun.IsWindowsProgram(path))
+            {
+                WindowsRun.OpenFile(path);
+            }
             else if (BrowserApp.CanShow(path))
             {
                 BrowserApp.OpenFile(path);

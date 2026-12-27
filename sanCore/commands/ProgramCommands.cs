@@ -36,6 +36,11 @@ namespace sanCore.commands
                 return;
             }
 
+            if (WindowsRun.TryStart(name, Term.Output))
+            {
+                return;
+            }
+
             ProgramEntry entry = File.Exists(name)
                 ? new ProgramEntry { Path = Path.GetFullPath(name) }
                 : ProgramLibrary.List().Find(e => string.Equals(e.Name, name, StringComparison.OrdinalIgnoreCase));
@@ -109,7 +114,10 @@ namespace sanCore.commands
 
         /// <summary>Stops the programs that print to this terminal.</summary>
         public static bool StopIn(ITermOutput output)
-            => Programs.Stop(program => program.Console is TermConsole console && console.Output == output);
+        {
+            WindowsRun.StopIn(output);
+            return Programs.Stop(program => program.Console is TermConsole console && console.Output == output);
+        }
 
         /// <summary>
         /// Text mode has no frames, so programs, tools and downloads run in here until
@@ -119,11 +127,12 @@ namespace sanCore.commands
         public static void RunInTextMode()
         {
             string answer = "";
-            while (Programs.IsBusy || Background.IsBusy)
+            while (Programs.IsBusy || Background.IsBusy || WindowsRun.IsBusy)
             {
                 Background.Poll();
                 ToolRuns.Poll();
                 Assistant.Poll();
+                WindowsRun.Poll();
                 Programs.Step();
                 while (KeyboardManager.TryReadKey(out KeyEvent key))
                 {
@@ -134,7 +143,11 @@ namespace sanCore.commands
                         ToolRuns.CancelAll();
                         Assistant.Cancel();
                     }
-                    else if (Term.IsReading)
+                    else if (IsEndKey(key))
+                    {
+                        WindowsRun.Type(Term.Output, null);
+                    }
+                    else if (Term.IsReading || WindowsRun.IsRunningIn(Term.Output))
                     {
                         TypeAnswer(key, ref answer);
                     }
@@ -151,7 +164,14 @@ namespace sanCore.commands
                 string line = answer;
                 answer = "";
                 Term.WriteLine();
-                Term.CompleteRead(line);
+                if (WindowsRun.IsRunningIn(Term.Output))
+                {
+                    WindowsRun.Type(Term.Output, line);
+                }
+                else
+                {
+                    Term.CompleteRead(line);
+                }
             }
             else if (key.Key == Key.Backspace)
             {
@@ -167,6 +187,9 @@ namespace sanCore.commands
                 Term.Write(key.KeyChar.ToString());
             }
         }
+
+        /// <summary>Ctrl+Z tells a Windows program that there is no more input.</summary>
+        public static bool IsEndKey(KeyEvent key) => key.Key == Key.Z && key.Modifiers == ConsoleModifiers.Control;
 
         public static bool IsStopKey(KeyEvent key) => key.Key == Key.C && key.Modifiers == ConsoleModifiers.Control;
 

@@ -24,6 +24,8 @@ Here are a bunch of features that currently reside in sanCore, sanCore is still 
 
 - **App Store:** Install apps and games with a click, or open a `.sanapp` file from anywhere. Make your own with "Make app file" in My apps. In the terminal: `store`, `install` and `uninstall`. See [apps and the store](docs/APPS.md).
 
+- **Windows Programs:** Runs `.exe` files for the command line, such as 7-Zip, from Files or the terminal. Programs with windows, games, installers and .NET do not work, and it is much slower than Windows. See [Windows programs](docs/WINDOWS.md).
+
 - **Graphics Drivers:** For Intel processors with built-in graphics (2nd to 14th generation Core), AMD Ryzen 7000 and 9000 built-in graphics, VMware and virtio. Every other card, NVIDIA too, shows the picture without its own driver. These come with Cosmos. Settings > System shows which one is in use.
 
 - **Build Your Own Apps:** Write programs in SanScript, the sanCore language, with the Code app: colors, Run and Stop, and errors shown on the line they are on. Programs can open windows, draw, use the mouse and save files. Saved programs show up in My apps. Start with the [language guide](docs/LANGUAGE.md) or one of the examples.
@@ -56,7 +58,7 @@ Here are a bunch of features that currently reside in sanCore, sanCore is still 
 4. **Security toolkit (done):** terminal commands and an app to test your own network and systems.
 5. **Local AI agent (done):** a small GGUF model on the processor, which remembers what you tell it and can use the OS.
 6. **Desktop like you know it (done):** desktop icons, Recycle Bin, Settings, App Store, installable apps, and a browser.
-7. **Windows programs (next):** find out which simple .exe files can run, starting with programs for the command line.
+7. **Windows programs (first version done):** simple .exe files for the command line. Programs with windows are a much larger step.
 8. **Voice and webcam:** needs drivers that Cosmos does not have yet, so this comes last.
 
 ## Building

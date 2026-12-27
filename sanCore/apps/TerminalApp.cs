@@ -17,8 +17,9 @@ namespace sanCore.apps
     /// <summary>The sanCore command line in a window, with the same commands as text mode.</summary>
     public sealed class TerminalApp : Window, ITermOutput
     {
-        private const int Columns = 80;
-        private const int Rows = 24;
+        public const int Columns = 80;
+        public const int Rows = 24;
+
         private const int Padding = 8;
         private const int MaxLines = 500;
 
@@ -49,6 +50,12 @@ namespace sanCore.apps
             historyIndex = CommandHistory.Entries.Count;
         }
 
+        /// <summary>An empty one, for a program that prints text.</summary>
+        public TerminalApp(string title) : base(title, Columns * cellWidth + 2 * Padding, Rows * cellHeight + 2 * Padding)
+        {
+            historyIndex = CommandHistory.Entries.Count;
+        }
+
         public void Write(string text, ConsoleColor color)
         {
             int start = 0;
@@ -56,20 +63,26 @@ namespace sanCore.apps
             {
                 bool end = i == text.Length;
                 bool newLine = !end && text[i] == '\n';
+                bool goesBack = !end && text[i] is '\r' or '\b';
                 bool full = column + i - start == Columns;
-                if (!end && !newLine && !full)
+                if (!end && !newLine && !goesBack && !full)
                 {
                     continue;
                 }
 
                 if (i > start)
                 {
-                    lines[lines.Count - 1].Add(new Run(text.Substring(start, i - start), color));
-                    column += i - start;
+                    Put(new Run(text.Substring(start, i - start), color));
                 }
 
                 start = i;
-                if (newLine || (full && !end))
+                if (goesBack)
+                {
+                    // Programs do this to show progress: they write over what was there
+                    column = text[i] == '\r' ? 0 : Math.Max(0, column - 1);
+                    start++;
+                }
+                else if (newLine || (full && !end))
                 {
                     lines.Add(new List<Run>());
                     column = 0;
@@ -87,6 +100,37 @@ namespace sanCore.apps
             }
 
             NeedsRedraw = true;
+        }
+
+        /// <summary>Puts text at the current place in the last line, over what is there already.</summary>
+        private void Put(Run added)
+        {
+            List<Run> line = lines[lines.Count - 1], result = new List<Run>();
+            int end = column + added.Text.Length, place = 0;
+            foreach (Run run in line)
+            {
+                if (place < column)
+                {
+                    result.Add(new Run(run.Text.Substring(0, Math.Min(run.Text.Length, column - place)), run.Color));
+                }
+
+                place += run.Text.Length;
+            }
+
+            result.Add(added);
+            place = 0;
+            foreach (Run run in line)
+            {
+                if (place + run.Text.Length > end)
+                {
+                    result.Add(new Run(run.Text.Substring(Math.Max(0, end - place)), run.Color));
+                }
+
+                place += run.Text.Length;
+            }
+
+            lines[lines.Count - 1] = result;
+            column = end;
         }
 
         public void Clear()
@@ -119,6 +163,12 @@ namespace sanCore.apps
                 ProgramCommands.StopIn(this);
                 SecurityCommands.StopIn(this);
                 AssistantCommands.StopIn(this);
+                return;
+            }
+
+            if (ProgramCommands.IsEndKey(key))
+            {
+                WindowsRun.Type(this, null);
                 return;
             }
 
@@ -163,10 +213,11 @@ namespace sanCore.apps
         {
             canvas.Clear(Theme.Background);
 
-            // The line being typed always sits below the last line of output
-            string typed = Command.Prompt + input + "_";
+            // The line being typed sits below the last line of output, or right after it when a Windows program asks something
+            bool isInProgram = WindowsRun.IsRunningIn(this);
+            string typed = (isInProgram ? new string(' ', column) : Command.Prompt) + input + "_";
             int typedRows = (typed.Length + Columns - 1) / Columns;
-            int total = lines.Count - (column == 0 ? 1 : 0) + typedRows;
+            int total = lines.Count - (isInProgram || lines[lines.Count - 1].Count == 0 ? 1 : 0) + typedRows;
             int first = Math.Max(0, total - Rows - scrollBack);
 
             for (int row = 0; row < Rows && first + row < total; row++)
@@ -179,7 +230,10 @@ namespace sanCore.apps
                     int start = typedRow * Columns;
                     string part = typed.Substring(start, Math.Min(Columns, typed.Length - start));
                     canvas.DrawString(part, Theme.Mono, Theme.MonoSize, Theme.Text, Padding, y);
-                    continue;
+                    if (!isInProgram || typedRow > 0)
+                    {
+                        continue;
+                    }
                 }
 
                 int x = Padding;
@@ -195,6 +249,13 @@ namespace sanCore.apps
         {
             string line = input;
             input = "";
+            if (WindowsRun.IsRunningIn(this))
+            {
+                Write(line + "\n", ConsoleColor.Gray);
+                WindowsRun.Type(this, line);
+                return;
+            }
+
             Write(Command.Prompt + line + "\n", ConsoleColor.DarkGray);
 
             Term.UseOutput(this);

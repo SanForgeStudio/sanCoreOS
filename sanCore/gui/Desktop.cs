@@ -103,6 +103,7 @@ namespace sanCore.gui
             {
                 Programs.Stop(program => true);
                 ToolRuns.CancelAll();
+                WindowsRun.StopAll();
                 PacketCapture.Stop();
                 Graphics.MoveCursor(0, 0, false);
                 IsOpen = false;
@@ -120,6 +121,7 @@ namespace sanCore.gui
             Programs.Step();
             ToolRuns.Poll();
             Assistant.Poll();
+            WindowsRun.Poll();
             foreach (Window window in windows.ToArray())
             {
                 Guard(window, w => w.Frame());
