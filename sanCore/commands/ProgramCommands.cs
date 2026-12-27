@@ -49,6 +49,64 @@ namespace sanCore.commands
             Programs.Start(ProgramLibrary.Open(entry).Text, folder, new TermConsole(Term.Output));
         }
 
+        public static void ListStore()
+        {
+            foreach (CatalogApp app in AppCatalog.All)
+            {
+                string state = InstalledApps.Find(app.Info.Id) == null ? "" : "  (installed)";
+                Term.WriteLine(app.Info.Name + "  - " + app.Info.Description + state);
+            }
+        }
+
+        /// <summary>Installs a .sanapp file, or an app from the store by its name.</summary>
+        public static void Install(string name)
+        {
+            if (File.Exists(name) && AppPackage.IsPackage(name))
+            {
+                if (InstallerApp.Sources == AppSources.StoreOnly)
+                {
+                    Kernel.error("Settings only allows apps from the App Store.");
+                    return;
+                }
+
+                Install(AppPackage.Read(File.ReadAllBytes(name)));
+                return;
+            }
+
+            foreach (CatalogApp app in AppCatalog.All)
+            {
+                if (app.Info.Name.Equals(name, StringComparison.OrdinalIgnoreCase))
+                {
+                    ITermOutput output = Term.Output;
+                    AppCatalog.Get(app, Install, reason => output.Write(reason + "\n", ConsoleColor.Red));
+                    return;
+                }
+            }
+
+            Kernel.error("There is no such file, and no app called " + name + " in the store. Type 'store' to see them all.");
+        }
+
+        private static void Install(AppPackage package)
+        {
+            InstalledApp app = InstalledApps.Install(package, Volumes.ForSaving);
+            Term.WriteLine($"{app.Info.Name} {app.Info.Version} is installed in {app.Folder}. Start it with: run {app.Info.Name}");
+        }
+
+        public static void Uninstall(string name)
+        {
+            foreach (InstalledApp app in InstalledApps.All)
+            {
+                if (app.Info.Name.Equals(name, StringComparison.OrdinalIgnoreCase))
+                {
+                    InstalledApps.Remove(app);
+                    Term.WriteLine(app.Info.Name + " is in the Recycle Bin now.");
+                    return;
+                }
+            }
+
+            Kernel.error("There is no installed app called " + name + ".");
+        }
+
         /// <summary>Stops the programs that print to this terminal.</summary>
         public static bool StopIn(ITermOutput output)
             => Programs.Stop(program => program.Console is TermConsole console && console.Output == output);

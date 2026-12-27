@@ -10,6 +10,7 @@ using System.Security.Authentication;
 using System.Text;
 using Cosmos.Kernel.System.Network;
 using Cosmos.Network.Http;
+using sanCore.web;
 
 namespace sanCore.core
 {
@@ -17,16 +18,30 @@ namespace sanCore.core
     {
         public string Url;
         public string FileName;
+        public string ContentType = "";
         public byte[] Data;
+    }
+
+    /// <summary>What to ask a site for.</summary>
+    public sealed class PageRequest
+    {
+        public string Address;
+
+        /// <summary>The answers of a form, to send along, or null to only ask for a page.</summary>
+        public string Form;
+
+        /// <summary>Gives the page that comes with an error, such as "404 not found", instead of failing.</summary>
+        public bool AcceptErrorPages;
     }
 
     /// <summary>The wired internet connection, set up by itself, and downloads over it.</summary>
     public static class Network
     {
         private const int MaxRedirects = 5;
-        private const int MaxDownloadBytes = 32 * 1024 * 1024;
+        public const int MaxDownloadBytes = 32 * 1024 * 1024;
         private const int RetryMs = 30000;
         private const int TimeoutSeconds = 30;
+        private const string UserAgent = "Mozilla/5.0 (sanCore) sanCore/2.0";
 
         private static bool connecting;
         private static long nextAttempt;
@@ -80,6 +95,9 @@ namespace sanCore.core
 
         /// <summary>Fetches an address in the background; exactly one of the two callbacks runs, on the main thread.</summary>
         public static void Fetch(string address, Action<Download> done, Action<string> failed)
+            => Fetch(new PageRequest { Address = address }, done, failed);
+
+        public static void Fetch(PageRequest request, Action<Download> done, Action<string> failed)
         {
             if (!IsConnected)
             {
@@ -87,7 +105,7 @@ namespace sanCore.core
                 return;
             }
 
-            Background.Run(() => FetchNow(address), (download, error) =>
+            Background.Run(() => FetchNow(request), (download, error) =>
             {
                 if (error == null)
                 {
@@ -100,8 +118,10 @@ namespace sanCore.core
             });
         }
 
-        private static Download FetchNow(string address)
+        private static Download FetchNow(PageRequest request)
         {
+            string address = request.Address;
+            string form = request.Form;
             if (!address.Contains("://"))
             {
                 address = "https://" + address;
@@ -119,21 +139,35 @@ namespace sanCore.core
                     Timeout = TimeSpan.FromSeconds(TimeoutSeconds),
                     SslProtocols = SslProtocols.None, // the best both sides support, TLS 1.3 included
                 };
-                using HttpResponseMessage response = client.Get(uri.AbsoluteUri, HttpCompletionOption.ResponseHeadersRead);
+                using HttpRequestMessage message = new HttpRequestMessage(form == null ? HttpMethod.Get : HttpMethod.Post, uri.AbsoluteUri);
+                message.Headers.Add("User-Agent", UserAgent);
+                if (form != null)
+                {
+                    message.Content = new StringContent(form, Encoding.UTF8, "application/x-www-form-urlencoded");
+                }
+
+                using HttpResponseMessage response = client.Send(message, HttpCompletionOption.ResponseHeadersRead);
 
                 int status = (int)response.StatusCode;
                 if (status is 301 or 302 or 303 or 307 or 308)
                 {
                     uri = Redirect(uri, response);
+                    form = status is 307 or 308 ? form : null; // the others ask for a page with the result
                     continue;
                 }
 
-                if (!response.IsSuccessStatusCode)
+                if (!response.IsSuccessStatusCode && !request.AcceptErrorPages)
                 {
                     throw new IOException("The site answered " + status + " " + response.ReasonPhrase);
                 }
 
-                return new Download { Url = uri.AbsoluteUri, FileName = NameFor(uri), Data = ReadBody(response) };
+                return new Download
+                {
+                    Url = uri.AbsoluteUri,
+                    FileName = NameFor(uri),
+                    ContentType = response.Content.Headers.TryGetValues("Content-Type", out IEnumerable<string> types) ? string.Join(";", types) : "",
+                    Data = ReadBody(response),
+                };
             }
 
             throw new IOException("The site keeps redirecting");
@@ -150,7 +184,7 @@ namespace sanCore.core
                 }
             }
 
-            if (location == null || !Uri.TryCreate(from, location, out Uri target))
+            if (location == null || !WebAddress.TryCombine(from, location, out Uri target))
             {
                 throw new IOException("The site redirects to nowhere");
             }

@@ -1,0 +1,8 @@
+id: sanforge.snake
+name: Snake
+version: 1.0
+publisher: SanForge Studio
+description: Eat, grow, and stay out of your own way.
+main: main.san
+symbol: §
+color: #3a9a4c

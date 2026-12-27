@@ -3,6 +3,8 @@
  * Created By: Sander Kerkhoff
  */
 
+using System;
+
 namespace sanCore.lang
 {
     /// <summary>What a running program can reach outside itself. Everything else is out of its reach.</summary>
@@ -13,6 +15,9 @@ namespace sanCore.lang
 
         /// <summary>Called all the time while a program runs. Throws a <see cref="ScriptError"/> when memory is nearly full.</summary>
         void CheckMemory();
+
+        /// <summary>The time on the clock of the PC.</summary>
+        DateTime Now { get; }
 
         void Print(string text);
 

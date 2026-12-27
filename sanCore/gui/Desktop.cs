@@ -6,6 +6,7 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Globalization;
 using System.Linq;
 using System.Threading;
 using Cosmos.Kernel.System.Diagnostics;
@@ -16,7 +17,6 @@ using sanCore.apps;
 using sanCore.core;
 using sanCore.hardware;
 using sanCore.security;
-using Sys = Cosmos.Kernel.System;
 
 namespace sanCore.gui
 {
@@ -32,49 +32,27 @@ namespace sanCore.gui
         private const int TaskButtonWidth = 150;
         private const int ClockWidth = 90;
         private const int StatusWidth = 70;
-        private const int MenuWidth = 230;
-        private const int MenuRowHeight = 38;
         private const int FrameMs = 10;
         private const int ToastMs = 5000;
 
-        private sealed class MenuItem
-        {
-            public string Label;
-            public Action Run;
-        }
-
-        private static readonly (string Name, Func<Window> Create)[] apps =
-        {
-            ("Files", () => new FilesApp()),
-            ("Notepad", () => new NotepadApp()),
-            ("Assistant", () => new AssistantApp()),
-            ("My apps", () => new MyAppsApp()),
-            ("Code", () => new CodeApp()),
-            ("Internet", () => new NetworkApp()),
-            ("Security", () => new SecurityApp()),
-            ("Calculator", () => new CalculatorApp()),
-            ("Clock", () => new ClockApp()),
-            ("Devices", () => new DevicesApp()),
-            ("Terminal", () => new TerminalApp()),
-            ("About sanCore", () => new AboutApp()),
-        };
-
         private readonly Canvas screen = Canvas.GetFullScreen();
-        private readonly Canvas wallpaper;
-        private readonly Canvas scene;
+        private Canvas wallpaper;
+        private Canvas scene;
         private readonly List<Window> windows = new List<Window>(); // bottom to top
         private readonly List<Window> taskOrder = new List<Window>();
-        private readonly List<MenuItem> menu;
 
         private bool running = true;
         private bool sceneChanged = true;
-        private bool menuOpen;
-        private int menuSelection = -1;
+        private DesktopIcons icons;
+        private StartMenu startMenu; // null while it is closed
+        private PopupMenu popup; // null while it is closed
+        private int seenSettings = -1;
         private int openedCount;
 
         private int mouseX;
         private int mouseY;
         private bool mouseDown;
+        private bool rightDown;
         private Window dragged;
         private int dragOffsetX;
         private int dragOffsetY;
@@ -91,32 +69,25 @@ namespace sanCore.gui
         /// <summary>False in text mode, where <see cref="Current"/> is only what is left of the last desktop.</summary>
         public static bool IsOpen { get; private set; }
 
-        public static IEnumerable<string> AppNames => apps.Select(app => app.Name);
+        public static IEnumerable<string> AppNames => AppList.All.Select(app => app.Name);
 
         public Desktop()
         {
             Current = this;
-            wallpaper = new Canvas(screen.Width, screen.Height);
-            scene = new Canvas(screen.Width, screen.Height);
-            menu = apps.Select(app => new MenuItem { Label = app.Name, Run = () => Open(app.Create()) }).ToList();
-            menu.AddRange(new[]
-            {
-                new MenuItem { Label = "Exit to text mode", Run = ExitToTextMode },
-                new MenuItem { Label = "Restart", Run = Sys.Power.Reboot },
-                new MenuItem { Label = "Shut down", Run = Sys.Power.Shutdown },
-            });
+            Settings.Load();
+            FitScreen();
         }
 
         private int TaskbarTop => screen.Height - TaskbarHeight;
-        private Rectangle MenuArea => new Rectangle(0, TaskbarTop - menu.Count * MenuRowHeight, MenuWidth, menu.Count * MenuRowHeight);
+
+        /// <summary>The part of the screen that windows can use.</summary>
+        public Size WorkArea => new Size(screen.Width, TaskbarTop);
 
         public void Run()
         {
-            MouseManager.SetScreenSize(screen.Width, screen.Height);
             MouseManager.SetPosition(screen.Width / 2, screen.Height / 2);
             mouseX = MouseManager.X;
             mouseY = MouseManager.Y;
-            DrawWallpaper();
             Log.WriteString("[sanCore] desktop ready\n");
 
             IsOpen = true;
@@ -133,6 +104,7 @@ namespace sanCore.gui
                 Programs.Stop(program => true);
                 ToolRuns.CancelAll();
                 PacketCapture.Stop();
+                Graphics.MoveCursor(0, 0, false);
                 IsOpen = false;
             }
 
@@ -153,27 +125,57 @@ namespace sanCore.gui
                 Guard(window, w => w.Frame());
             }
 
-            if (Compose() || pointerMoved)
+            bool sceneIsNew = Compose();
+            if (Graphics.HasCursor)
+            {
+                Graphics.MoveCursor(mouseX, mouseY, true);
+                pointerMoved = false;
+            }
+
+            if (sceneIsNew || pointerMoved)
             {
                 screen.DrawArray(scene.GetBuffer(), 0, 0, scene.Width, scene.Height);
-                Pointer.Draw(screen, mouseX, mouseY);
+                if (!Graphics.HasCursor)
+                {
+                    Pointer.Draw(screen, mouseX, mouseY);
+                }
+
                 screen.Display();
             }
+        }
+
+        /// <summary>Makes everything that depends on the size of the screen.</summary>
+        private void FitScreen()
+        {
+            wallpaper = new Canvas(screen.Width, screen.Height);
+            scene = new Canvas(screen.Width, screen.Height);
+            icons = new DesktopIcons(TaskbarTop);
+            startMenu = null;
+            popup = null;
+            seenSettings = -1;
+            MouseManager.SetScreenSize(screen.Width, screen.Height);
+            Graphics.SetCursor(Pointer.Width, Pointer.Height, Pointer.Pixels());
+            foreach (Window window in windows)
+            {
+                window.X = Math.Clamp(window.X, 0, Math.Max(0, screen.Width - window.Width));
+                window.Y = Math.Clamp(window.Y, 0, Math.Max(0, TaskbarTop - window.Height));
+            }
+        }
+
+        /// <summary>Switches to another screen size, when the graphics driver can.</summary>
+        public void SetMode(Mode mode)
+        {
+            Canvas.GetFullScreen(mode);
+            FitScreen();
+            sceneChanged = true;
         }
 
         /// <summary>Opens an app by its name in the menu. Returns false when there is no such app.</summary>
         public bool OpenApp(string name)
         {
-            foreach ((string appName, Func<Window> create) in apps)
-            {
-                if (appName.Equals(name, StringComparison.OrdinalIgnoreCase))
-                {
-                    Open(create());
-                    return true;
-                }
-            }
-
-            return false;
+            AppEntry app = AppList.Find(name);
+            app?.Open();
+            return app != null;
         }
 
         public void Open(Window window)
@@ -300,12 +302,25 @@ namespace sanCore.gui
 
             mouseDown = down;
 
+            bool right = MouseManager.RightButton;
+            if (right && !rightDown)
+            {
+                RightPressed();
+            }
+
+            rightDown = right;
+
             int scroll = MouseManager.ScrollDelta;
             if (scroll != 0)
             {
                 MouseManager.ResetScrollDelta();
                 Window under = WindowAt(x, y);
-                if (under != null)
+                if (startMenu != null && startMenu.Area.Contains(x, y))
+                {
+                    startMenu.Scrolled(scroll);
+                    sceneChanged = true;
+                }
+                else if (under != null)
                 {
                     Guard(under, w => w.Scrolled(scroll));
                 }
@@ -325,15 +340,8 @@ namespace sanCore.gui
                 return;
             }
 
-            if (menuOpen)
-            {
-                int row = MenuArea.Contains(mouseX, mouseY) ? (mouseY - MenuArea.Y) / MenuRowHeight : -1;
-                if (row != menuSelection)
-                {
-                    menuSelection = row;
-                    sceneChanged = true;
-                }
-            }
+            sceneChanged |= startMenu != null && startMenu.Point(mouseX, mouseY);
+            sceneChanged |= popup != null && popup.Point(mouseX, mouseY);
 
             foreach (Window window in windows)
             {
@@ -344,17 +352,28 @@ namespace sanCore.gui
 
         private void PointerPressed()
         {
-            if (menuOpen)
+            if (popup != null)
             {
-                bool onMenu = MenuArea.Contains(mouseX, mouseY);
-                int row = (mouseY - MenuArea.Y) / MenuRowHeight;
-                CloseMenu();
-                if (onMenu)
+                MenuItem chosen = popup.ItemAt(mouseX, mouseY);
+                popup = null;
+                sceneChanged = true;
+                if (chosen != null)
                 {
-                    menu[row].Run();
+                    Try(chosen.Run);
+                    return;
+                }
+            }
+
+            if (startMenu != null)
+            {
+                if (startMenu.Area.Contains(mouseX, mouseY))
+                {
+                    startMenu.Click(mouseX, mouseY);
+                    FinishStartMenu();
                     return;
                 }
 
+                CloseStartMenu();
                 if (OnStartButton())
                 {
                     return;
@@ -370,6 +389,8 @@ namespace sanCore.gui
             Window window = WindowAt(mouseX, mouseY);
             if (window == null)
             {
+                sceneChanged = true;
+                Try(() => icons.Click(mouseX, mouseY));
                 return;
             }
 
@@ -410,6 +431,90 @@ namespace sanCore.gui
             }
         }
 
+        private void RightPressed()
+        {
+            Window window = WindowAt(mouseX, mouseY);
+            IReadOnlyList<MenuItem> items = null;
+            if (startMenu != null && startMenu.Area.Contains(mouseX, mouseY))
+            {
+                items = MenuFor(startMenu.AppAt(mouseX, mouseY));
+            }
+            else if (window != null)
+            {
+                Focus(window);
+                Guard(window, w => items = w.RightClicked(mouseX - w.X, mouseY - w.Y - Window.TitleHeight));
+            }
+            else if (mouseY < TaskbarTop)
+            {
+                AppEntry app = icons.At(mouseX, mouseY);
+                icons.Select(app);
+                items = app != null ? MenuFor(app) : DesktopMenu();
+            }
+
+            ShowMenu(items);
+        }
+
+        /// <summary>Opens a menu at the mouse pointer.</summary>
+        public void ShowMenu(IReadOnlyList<MenuItem> items)
+        {
+            popup = items == null || items.Count == 0 ? null : new PopupMenu(items, mouseX, mouseY, screen.Width, TaskbarTop);
+            sceneChanged = true;
+        }
+
+        private List<MenuItem> MenuFor(AppEntry app)
+        {
+            if (app == null)
+            {
+                return null;
+            }
+
+            bool isShown = AppList.IsOnDesktop(app.Key);
+            List<MenuItem> items = new List<MenuItem>
+            {
+                new MenuItem("Open", () => CloseAnd(app.Open)),
+                new MenuItem(isShown ? "Remove from desktop" : "Show on desktop", () => AppList.SetOnDesktop(app.Key, !isShown)),
+            };
+            if (app.Name == AppList.RecycleBin)
+            {
+                items.Add(new MenuItem("Empty Recycle Bin", () => CloseAnd(() => Open(RecycleBinApp.AskToEmpty()))));
+            }
+
+            if (app.Installed != null)
+            {
+                items.Add(new MenuItem("Uninstall", () => CloseAnd(() => Open(SettingsApp.OnPage(SettingsPage.Apps)))));
+            }
+
+            return items;
+        }
+
+        private List<MenuItem> DesktopMenu() => new List<MenuItem>
+        {
+            new MenuItem("New text file", () => OpenApp("Notepad")),
+            new MenuItem("New program", () => OpenApp("Code")),
+            new MenuItem("Screen settings", () => Open(SettingsApp.OnPage(SettingsPage.System))),
+            new MenuItem("Personalise", () => Open(SettingsApp.OnPage(SettingsPage.Personalisation))),
+        };
+
+        private void CloseAnd(Action action)
+        {
+            CloseStartMenu();
+            action();
+        }
+
+        /// <summary>Runs something the user picked. When it fails, the desktop says why and carries on.</summary>
+        private void Try(Action action)
+        {
+            try
+            {
+                action();
+            }
+            catch (Exception e)
+            {
+                Log.WriteString("[sanCore] " + e + "\n");
+                ShowToast(e.Message);
+            }
+        }
+
         private bool OnStartButton() => mouseY >= TaskbarTop && mouseX < StartWidth;
 
         private void TaskbarPressed()
@@ -437,20 +542,34 @@ namespace sanCore.gui
 
         private void OpenMenu()
         {
-            menuOpen = true;
-            menuSelection = -1;
+            startMenu = new StartMenu(TaskbarTop, ExitToTextMode);
+            popup = null;
             sceneChanged = true;
         }
 
-        private void CloseMenu()
+        private void CloseStartMenu()
         {
-            menuOpen = false;
+            startMenu = null;
             sceneChanged = true;
+        }
+
+        private void FinishStartMenu()
+        {
+            sceneChanged = true;
+            if (startMenu.IsDone)
+            {
+                Action chosen = startMenu.Chosen;
+                CloseStartMenu();
+                if (chosen != null)
+                {
+                    Try(chosen);
+                }
+            }
         }
 
         private Window WindowAt(int x, int y)
         {
-            if (y >= TaskbarTop || (menuOpen && MenuArea.Contains(x, y)))
+            if (y >= TaskbarTop || (startMenu != null && startMenu.Area.Contains(x, y)) || (popup != null && popup.Area.Contains(x, y)))
             {
                 return null;
             }
@@ -470,14 +589,18 @@ namespace sanCore.gui
         {
             while (KeyboardManager.TryReadKey(out KeyEvent key))
             {
-                if (menuOpen)
+                if (popup != null)
                 {
-                    MenuKey(key.Key);
+                    PopupKey(key.Key);
+                }
+                else if (startMenu != null)
+                {
+                    startMenu.KeyPressed(key);
+                    FinishStartMenu();
                 }
                 else if (key.Key == Key.F1 || key.Key == Key.LWin)
                 {
                     OpenMenu();
-                    menuSelection = 0;
                 }
                 else if (key.Key == Key.F4 && key.Modifiers.HasFlag(ConsoleModifiers.Alt))
                 {
@@ -497,32 +620,27 @@ namespace sanCore.gui
                 {
                     Guard(Focused, w => w.HandleKey(key));
                 }
+                else
+                {
+                    sceneChanged = true;
+                    Try(() => icons.KeyPressed(key.Key));
+                }
             }
         }
 
-        private void MenuKey(Key key)
+        private void PopupKey(Key key)
         {
-            switch (key)
+            sceneChanged = true;
+            MenuItem chosen = popup.KeyPressed(key);
+            if (chosen != null || key == Key.Escape)
             {
-                case Key.DownArrow:
-                    menuSelection = (menuSelection + 1) % menu.Count;
-                    break;
-                case Key.UpArrow:
-                    menuSelection = menuSelection <= 0 ? menu.Count - 1 : menuSelection - 1;
-                    break;
-                case Key.Enter when menuSelection >= 0:
-                    int selected = menuSelection;
-                    CloseMenu();
-                    menu[selected].Run();
-                    break;
-                case Key.Escape:
-                case Key.F1:
-                case Key.LWin:
-                    CloseMenu();
-                    break;
+                popup = null;
             }
 
-            sceneChanged = true;
+            if (chosen != null)
+            {
+                Try(chosen.Run);
+            }
         }
 
         private void HandleClock()
@@ -543,6 +661,7 @@ namespace sanCore.gui
             sceneChanged = true;
             WatchUsb();
             Volumes.Refresh();
+            Settings.Load();
             Network.KeepConnected();
             PacketCapture.KeepListening();
             foreach (Window window in windows.ToArray())
@@ -589,6 +708,20 @@ namespace sanCore.gui
         /// <summary>Redraws the scene if anything on it changed.</summary>
         private bool Compose()
         {
+            if (seenSettings != Settings.Version)
+            {
+                seenSettings = Settings.Version;
+                Look.Apply();
+                DrawWallpaper();
+                foreach (Window window in windows)
+                {
+                    window.NeedsRedraw = true;
+                }
+
+                sceneChanged = true;
+            }
+
+            sceneChanged |= icons.Refresh();
             foreach (Window window in windows.ToArray())
             {
                 if (window.NeedsRedraw && !window.Minimized)
@@ -605,6 +738,7 @@ namespace sanCore.gui
 
             sceneChanged = false;
             scene.DrawArray(wallpaper.GetBuffer(), 0, 0, wallpaper.Width, wallpaper.Height);
+            icons.Draw(scene);
             foreach (Window window in windows)
             {
                 if (!window.Minimized)
@@ -614,11 +748,8 @@ namespace sanCore.gui
             }
 
             DrawTaskbar();
-            if (menuOpen)
-            {
-                DrawMenu();
-            }
-
+            startMenu?.Draw(scene);
+            popup?.Draw(scene);
             if (toast != null)
             {
                 DrawToast();
@@ -656,7 +787,7 @@ namespace sanCore.gui
             Theme.Fill(scene, Theme.Panel, new Rectangle(0, TaskbarTop, screen.Width, TaskbarHeight));
 
             Rectangle start = new Rectangle(0, TaskbarTop, StartWidth, TaskbarHeight);
-            Theme.Fill(scene, menuOpen ? Theme.AccentHover : Theme.Accent, start);
+            Theme.Fill(scene, startMenu != null ? Theme.AccentHover : Theme.Accent, start);
             Theme.TextCentered(scene, "sanCore", Theme.Bold, 17, Theme.Text, start);
 
             for (int i = 0; i < taskOrder.Count; i++)
@@ -675,25 +806,7 @@ namespace sanCore.gui
             Rectangle clock = new Rectangle(screen.Width - ClockWidth, TaskbarTop, ClockWidth, TaskbarHeight);
             Rectangle online = new Rectangle(clock.X - StatusWidth, TaskbarTop, StatusWidth, TaskbarHeight);
             Theme.TextCentered(scene, Network.IsConnected ? "Online" : "Offline", Theme.Sans, Theme.Small, Network.IsConnected ? Theme.Good : Theme.Muted, online);
-            Theme.TextCentered(scene, DateTime.Now.ToString("HH:mm"), Theme.Bold, 17, Theme.Text, clock);
-        }
-
-        private void DrawMenu()
-        {
-            Rectangle area = MenuArea;
-            Theme.Fill(scene, Theme.Panel, area);
-            for (int i = 0; i < menu.Count; i++)
-            {
-                Rectangle row = new Rectangle(area.X, area.Y + i * MenuRowHeight, area.Width, MenuRowHeight);
-                if (i == menuSelection)
-                {
-                    Theme.Fill(scene, Theme.Hover, row);
-                }
-
-                Theme.TextLeft(scene, menu[i].Label, Theme.Sans, 16, Theme.Text, row.X + 18, row);
-            }
-
-            scene.DrawRectangle(Theme.Border, area.X, area.Y, area.Width, area.Height);
+            Theme.TextCentered(scene, SystemClock.Now.ToString(Look.TimeFormat, CultureInfo.InvariantCulture), Theme.Bold, 17, Theme.Text, clock);
         }
 
         private void DrawToast()
@@ -708,10 +821,16 @@ namespace sanCore.gui
 
         private void DrawWallpaper()
         {
+            Color top = Color.FromArgb(14, 13, 18);
+            Color glow = Look.Glow;
             for (int y = 0; y < wallpaper.Height; y++)
             {
-                int glow = y * 46 / wallpaper.Height;
-                Theme.Fill(wallpaper, Color.FromArgb(14 + glow, 13 + glow / 8, 18 + glow / 6), new Rectangle(0, y, wallpaper.Width, 1));
+                Theme.Fill(wallpaper, Color.FromArgb(Between(top.R, glow.R, y), Between(top.G, glow.G, y), Between(top.B, glow.B, y)), new Rectangle(0, y, wallpaper.Width, 1));
+            }
+
+            if (!Look.HasLogo)
+            {
+                return;
             }
 
             // The boot logo, drawn as pixel art: denser characters become brighter cells
@@ -719,7 +838,7 @@ namespace sanCore.gui
             int cellHeight = Math.Max(4, wallpaper.Height / 48);
             int cellWidth = cellHeight / 2;
             int left = (wallpaper.Width - Kernel.Logo[0].Length * cellWidth) / 2;
-            int top = (TaskbarTop - Kernel.Logo.Length * cellHeight) / 2;
+            int logoTop = (TaskbarTop - Kernel.Logo.Length * cellHeight) / 2;
             for (int row = 0; row < Kernel.Logo.Length; row++)
             {
                 for (int column = 0; column < Kernel.Logo[row].Length; column++)
@@ -727,11 +846,14 @@ namespace sanCore.gui
                     int level = Density.IndexOf(Kernel.Logo[row][column]);
                     if (level > 0)
                     {
-                        Color color = Color.FromArgb(40 + level * 14, 20 + level, 26 + level);
-                        Theme.Fill(wallpaper, color, new Rectangle(left + column * cellWidth, top + row * cellHeight, cellWidth - 1, cellHeight - 1));
+                        Color accent = Theme.Accent;
+                        Color color = Color.FromArgb(20 + accent.R * level / 13, 20 + accent.G * level / 13, 22 + accent.B * level / 13);
+                        Theme.Fill(wallpaper, color, new Rectangle(left + column * cellWidth, logoTop + row * cellHeight, cellWidth - 1, cellHeight - 1));
                     }
                 }
             }
         }
+
+        private int Between(int top, int bottom, int y) => top + (bottom - top) * y / wallpaper.Height;
     }
 }

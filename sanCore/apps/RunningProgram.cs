@@ -55,6 +55,8 @@ namespace sanCore.apps
         public bool HasEnded { get; private set; }
         public IScriptScreen Screen => window;
 
+        public DateTime Now => SystemClock.Now;
+
         public void Stop() => End(null);
 
         public void QueueEvent(string name, params Value[] values)

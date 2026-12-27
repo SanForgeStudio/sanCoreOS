@@ -130,6 +130,18 @@ namespace sanCore.core
                     ProgramCommands.Run(argument);
                     break;
 
+                case "store":
+                    ProgramCommands.ListStore();
+                    break;
+
+                case "install":
+                    ProgramCommands.Install(argument);
+                    break;
+
+                case "uninstall":
+                    ProgramCommands.Uninstall(argument);
+                    break;
+
                 case "netscan":
                     SecurityCommands.ScanNetwork();
                     break;
@@ -216,6 +228,9 @@ namespace sanCore.core
                     Term.WriteLine("get (address)  - Downloads a file into the current folder.");
                     Term.WriteLine("apps           - Lists your programs and the examples.");
                     Term.WriteLine("run (program)  - Starts a program. Ctrl+C stops it.");
+                    Term.WriteLine("store  - Lists the apps in the App Store.");
+                    Term.WriteLine("install (app or file)  - Installs an app from the store, or a .sanapp file.");
+                    Term.WriteLine("uninstall (app)  - Moves an app to the Recycle Bin.");
                     Term.WriteLine("ai (question)  - Asks the assistant. Also: ai new, ai memory, ai forget (number).");
                     Term.WriteLine("netscan        - Finds the devices on your network.");
                     Term.WriteLine("portscan (address) (ports) - Finds open ports on a computer.");

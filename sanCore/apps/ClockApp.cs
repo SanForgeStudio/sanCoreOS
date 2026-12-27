@@ -7,6 +7,7 @@ using System;
 using System.Drawing;
 using System.Globalization;
 using Cosmos.Kernel.System.Graphics;
+using sanCore.core;
 using sanCore.gui;
 
 namespace sanCore.apps
@@ -25,7 +26,7 @@ namespace sanCore.apps
 
         protected override void Draw(Canvas canvas)
         {
-            DateTime now = DateTime.Now;
+            DateTime now = SystemClock.Now;
             canvas.Clear(Theme.Panel);
             canvas.DrawFilledCircle(Theme.Background, CenterX, CenterY, Radius);
 

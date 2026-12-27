@@ -1,0 +1,8 @@
+id: sanforge.breakout
+name: Breakout
+version: 1.0
+publisher: SanForge Studio
+description: Break every brick with the ball. Mouse or arrow keys.
+main: main.san
+symbol: =
+color: #c8642c

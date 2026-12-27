@@ -1,0 +1,96 @@
+# Stopwatch with laps, and a kitchen timer.
+let running = false
+let begun = 0
+let before = 0
+let laps = []
+let mode = "watch"
+let minutes = 5
+
+func two(number)
+    return number < 10 and "0" + number or str(number)
+end
+
+func show(ms)
+    let seconds = floor(ms / 1000)
+    return two(floor(seconds / 60)) + ":" + two(seconds % 60) + "." + floor(ms % 1000 / 100)
+end
+
+func passed()
+    return running and before + time() - begun or before
+end
+
+func reset()
+    running = false
+    before = 0
+    laps = []
+end
+
+func startstop()
+    before = passed()
+    begun = time()
+    running = not running
+end
+
+func click(x, y)
+    if inside(x, y, 20, 14, 130, 30)
+        mode = "watch"
+        reset()
+    else if inside(x, y, 160, 14, 130, 30)
+        mode = "timer"
+        reset()
+    else if inside(x, y, 20, 150, 130, 40)
+        startstop()
+    else if inside(x, y, 160, 150, 130, 40)
+        if mode == "watch" and running
+            insert(laps, 0, passed())
+            if len(laps) > 6
+                pop(laps)
+            end
+        else
+            reset()
+        end
+    else if mode == "timer" and not running and before == 0
+        if inside(x, y, 20, 210, 60, 34)
+            minutes = max(1, minutes - 1)
+        else if inside(x, y, 230, 210, 60, 34)
+            minutes = min(99, minutes + 1)
+        end
+    end
+end
+
+func key(k)
+    if k == "space"
+        startstop()
+    end
+end
+
+func update()
+    clear("#171a21")
+    rect(mode == "watch" and 18 or 158, 12, 134, 34, "#2f8f8a")
+    button("Stopwatch", 20, 14, 130, 30)
+    button("Timer", 160, 14, 130, 30)
+    button(running and "Stop" or "Start", 20, 150, 130, 40)
+    button(mode == "watch" and running and "Lap" or "Reset", 160, 150, 130, 40)
+    if mode == "watch"
+        text(show(passed()), 60, 74, "white", 44)
+        for i = 0 to len(laps) - 1
+            text("Lap   " + show(laps[i]), 24, 208 + i * 24, "#c3c8d4", 16)
+        end
+        return nil
+    end
+    let left = max(0, minutes * 60000 - passed())
+    if left == 0
+        # Blinks until it is reset
+        if floor(time() / 400) % 2 == 0
+            rect(0, 60, 310, 74, "#c0392b")
+        end
+        running = false
+        before = minutes * 60000
+    end
+    text(show(left), 60, 74, "white", 44)
+    button("-", 20, 210, 60, 34)
+    text(minutes + " minutes", 106, 216, "#c3c8d4", 17)
+    button("+", 230, 210, 60, 34)
+end
+
+window("Stopwatch", 310, 360)

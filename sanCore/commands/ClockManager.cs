@@ -12,7 +12,7 @@ namespace sanCore.commands
     {
         public static void ShowClock()
         {
-            DateTime now = DateTime.Now;
+            DateTime now = SystemClock.Now;
             string time = now.ToString("HH:mm:ss");
             string date = now.ToString("dd-MM-yyyy");
 

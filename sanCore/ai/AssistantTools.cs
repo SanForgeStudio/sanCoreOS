@@ -182,12 +182,12 @@ namespace sanCore.ai
                 return;
             }
 
-            view.Ask($"Delete {path}? It cannot be brought back.", isAllowed =>
+            view.Ask($"Move {path} to the Recycle Bin?", isAllowed =>
             {
                 done(isAllowed ? Try(() =>
                 {
-                    File.Delete(path);
-                    return "Deleted " + path;
+                    RecycleBin.Put(path);
+                    return "Moved to the Recycle Bin: " + path;
                 }) : Refused);
             });
         }
@@ -254,7 +254,7 @@ namespace sanCore.ai
 
         private static string Status()
         {
-            StringBuilder status = new StringBuilder($"It is {DateTime.Now:dddd d MMMM yyyy, HH:mm}. ");
+            StringBuilder status = new StringBuilder($"It is {SystemClock.Now:dddd d MMMM yyyy, HH:mm}. ");
             status.Append($"{SystemInfo.FreeMemoryMB} MB of {SystemInfo.TotalMemoryMB} MB memory is free. ");
             status.Append($"Processor: {SystemInfo.CpuName}. Network: {(Network.IsConnected ? "connected" : "not connected")}. ");
             return status.Append(ListFiles("/")).ToString();

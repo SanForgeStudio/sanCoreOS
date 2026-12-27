@@ -38,14 +38,12 @@ namespace sanCore.apps
         private readonly List<Item> items = new List<Item>();
         private readonly TextField nameField;
         private readonly Button saveButton;
-        private readonly Button deleteButton;
 
         private string folder;
         private string problem;
         private Item selected;
         private int scroll;
         private Action<string> onName;
-        private bool confirmDelete;
         private bool confirmWrite;
 
         public FilesApp() : base("Files", 780, 480)
@@ -57,7 +55,7 @@ namespace sanCore.apps
             AddTool("Rename", 78, ref x, StartRename);
             AddTool("Copy", 60, ref x, CopySelected);
             AddTool("Paste", 62, ref x, Paste);
-            deleteButton = AddTool("Delete", 84, ref x, DeleteSelected);
+            AddTool("Delete", 84, ref x, DeleteSelected);
 
             saveButton = new Button
             {
@@ -132,6 +130,39 @@ namespace sanCore.apps
             }
         }
 
+        public override IReadOnlyList<MenuItem> RightClicked(int x, int y)
+        {
+            int row = (y - ListTop) / RowHeight;
+            if (x < SidebarWidth || y < ListTop || row >= VisibleRows)
+            {
+                return null;
+            }
+
+            NeedsRedraw = true;
+            selected = scroll + row < items.Count ? items[scroll + row] : null;
+            if (selected == null)
+            {
+                return new[]
+                {
+                    new MenuItem("New folder", () => AskName("", CreateFolder)),
+                    new MenuItem("Paste", () => Try(Paste)),
+                    new MenuItem("Refresh", () => Go(folder)),
+                };
+            }
+
+            List<MenuItem> choices = new List<MenuItem> { new MenuItem("Open", () => Try(OpenSelected)) };
+            if (!selected.IsFolder)
+            {
+                string path = selected.Path;
+                choices.Add(new MenuItem("Open in Notepad", () => NotepadApp.OpenFile(path)));
+            }
+
+            choices.Add(new MenuItem("Copy", CopySelected));
+            choices.Add(new MenuItem("Rename", () => Try(StartRename)));
+            choices.Add(new MenuItem("Delete", () => Try(DeleteSelected)));
+            return choices;
+        }
+
         protected override void Clicked(int x, int y)
         {
             if (x < SidebarWidth)
@@ -148,7 +179,7 @@ namespace sanCore.apps
             int row = (y - ListTop) / RowHeight;
             if (y < ListTop || row >= VisibleRows || scroll + row >= items.Count)
             {
-                ClearSelection();
+                selected = null;
                 return;
             }
 
@@ -159,7 +190,6 @@ namespace sanCore.apps
             }
             else
             {
-                ClearSelection();
                 selected = item;
             }
         }
@@ -232,8 +262,6 @@ namespace sanCore.apps
             saveButton.Hidden = volume == null || volume.Partition == null || !volume.IsMounted;
             saveButton.Color = confirmWrite ? Theme.Accent : Theme.Raised;
             saveButton.Label = confirmWrite ? "Yes, allow it" : volume is { CanWrite: true } ? "Finish saving" : "Allow saving";
-            deleteButton.Color = confirmDelete ? Theme.Accent : Theme.Raised;
-            deleteButton.Label = confirmDelete ? "Sure?" : "Delete";
 
             if (volume == null || !nameField.Hidden)
             {
@@ -273,8 +301,6 @@ namespace sanCore.apps
         /// <summary>File work fails for ordinary reasons, such as a full disk. Say so and carry on.</summary>
         private void Try(Action action)
         {
-            // Any other button cancels a "Sure?"
-            bool wasConfirming = confirmDelete;
             try
             {
                 action();
@@ -283,18 +309,13 @@ namespace sanCore.apps
             {
                 Desktop.Current.ShowToast(e.Message);
             }
-
-            if (wasConfirming)
-            {
-                confirmDelete = false;
-            }
         }
 
         private void Go(string path)
         {
             folder = path;
             items.Clear();
-            ClearSelection();
+            selected = null;
             scroll = 0;
             problem = null;
             confirmWrite = false;
@@ -312,6 +333,11 @@ namespace sanCore.apps
             {
                 foreach (string directory in Directory.GetDirectories(path))
                 {
+                    if (RecycleBin.IsBin(directory))
+                    {
+                        continue; // it has an app of its own
+                    }
+
                     items.Add(new Item { Path = directory, Name = FileTools.NameOf(directory), IsFolder = true });
                 }
 
@@ -330,12 +356,6 @@ namespace sanCore.apps
             }
         }
 
-        private void ClearSelection()
-        {
-            selected = null;
-            confirmDelete = false;
-        }
-
         private void Select(int index)
         {
             if (items.Count == 0)
@@ -345,7 +365,6 @@ namespace sanCore.apps
 
             index = Math.Clamp(index, 0, items.Count - 1);
             selected = items[index];
-            confirmDelete = false;
             scroll = Math.Clamp(scroll, index - VisibleRows + 1, index);
             scroll = Math.Max(0, scroll);
         }
@@ -363,14 +382,27 @@ namespace sanCore.apps
             }
             else
             {
-                if (ProgramLibrary.IsProgram(selected.Path))
-                {
-                    CodeApp.OpenFile(selected.Path);
-                }
-                else
-                {
-                    NotepadApp.OpenFile(selected.Path);
-                }
+                OpenFile(selected.Path);
+            }
+        }
+
+        private static void OpenFile(string path)
+        {
+            if (AppPackage.IsPackage(path))
+            {
+                InstallerApp.OpenFile(path);
+            }
+            else if (ProgramLibrary.IsProgram(path))
+            {
+                CodeApp.OpenFile(path);
+            }
+            else if (BrowserApp.CanShow(path))
+            {
+                BrowserApp.OpenFile(path);
+            }
+            else
+            {
+                NotepadApp.OpenFile(path);
             }
         }
 
@@ -484,21 +516,8 @@ namespace sanCore.apps
                 return;
             }
 
-            if (!confirmDelete)
-            {
-                confirmDelete = true;
-                return;
-            }
-
-            if (selected.IsFolder)
-            {
-                Directory.Delete(selected.Path, true);
-            }
-            else
-            {
-                File.Delete(selected.Path);
-            }
-
+            RecycleBin.Put(selected.Path);
+            ProgramLibrary.NoteSaved(); // it can be an app
             Go(folder);
         }
 

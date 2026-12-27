@@ -6,6 +6,8 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.IO;
+using System.Text;
 using Cosmos.Kernel.System.Graphics;
 using Cosmos.Kernel.System.Input;
 using sanCore.core;
@@ -32,6 +34,7 @@ namespace sanCore.apps
             int y = Surface.Height - FooterHeight + 8;
             Buttons.Add(new Button { Label = "Run", Area = new Rectangle(8, y, 90, 30), Color = Theme.Accent, HoverColor = Theme.AccentHover, OnClick = Run });
             Buttons.Add(new Button { Label = "Edit", Area = new Rectangle(106, y, 90, 30), OnClick = () => CodeApp.Open(entries[selected]) });
+            Buttons.Add(new Button { Label = "Make app file", Area = new Rectangle(204, y, 130, 30), OnClick = MakePackage });
             Buttons.Add(new Button { Label = "New program", Area = new Rectangle(Width - 138, y, 130, 30), OnClick = () => Desktop.Current.Open(new CodeApp()) });
             Refresh();
         }
@@ -112,6 +115,31 @@ namespace sanCore.apps
             {
                 string folder = entry.Path != null ? FileTools.Parent(entry.Path) : ProgramLibrary.DefaultFolder;
                 ProgramConsole.Start(entry.Name, ProgramLibrary.Open(entry).Text, folder);
+            }
+            catch (Exception e)
+            {
+                Desktop.Current.ShowToast(e.Message);
+            }
+        }
+
+        /// <summary>Turns a program into a .sanapp file, which anyone with sanCore can install.</summary>
+        private void MakePackage()
+        {
+            ProgramEntry entry = entries[selected];
+            try
+            {
+                if (entry.App != null)
+                {
+                    Desktop.Current.ShowToast(entry.Name + " is an app already");
+                    return;
+                }
+
+                AppInfo info = new AppInfo { Id = AppInfo.IdFor("me", entry.Name), Name = entry.Name, Publisher = "Made with sanCore", Description = "Made with sanCore Code" };
+                byte[] source = Encoding.UTF8.GetBytes(ProgramLibrary.Open(entry).Text);
+                string folder = Volumes.ForSaving.Path;
+                string path = FileTools.FreePath(folder, entry.Name + AppPackage.Extension);
+                File.WriteAllBytes(path, AppPackage.Write(info, new Dictionary<string, byte[]> { [info.Main] = source }));
+                Desktop.Current.ShowToast("Made " + path + ". Open it in Files to install it.");
             }
             catch (Exception e)
             {
