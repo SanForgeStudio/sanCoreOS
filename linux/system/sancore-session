@@ -7,6 +7,11 @@ export XDG_CURRENT_DESKTOP=sanCore:XFCE XDG_MENU_PREFIX=xfce- QT_QPA_PLATFORMTHE
 mkdir -p ~/Models
 xdg-user-dirs-update
 xsetroot -solid '#2a0a10' -cursor_name left_ptr
+# Only turn the screen off when nobody is there. Without this it also gets covered in black, which stays there afterwards
+xset s noblank
+xset s noexpose
+# The screen of a virtual PC uses no power, and can stay black after it was off
+systemd-detect-virt -q && xset -dpms
 dbus-update-activation-environment --systemd DISPLAY XAUTHORITY XDG_CURRENT_DESKTOP
 helpers=()
 start() {
