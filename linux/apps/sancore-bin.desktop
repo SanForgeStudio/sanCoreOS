@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Recycle Bin
+Icon=user-trash
+Exec=thunar trash:///
+Comment=Deleted files
+Categories=System;

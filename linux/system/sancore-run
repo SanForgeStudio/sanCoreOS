@@ -1,0 +1,5 @@
+#!/bin/sh
+# Copyright 2025 sanCore, SanForge Studio
+# Created By: Sander Kerkhoff
+# Runs a command in a terminal that stays open, so the user sees what it does.
+exec xfce4-terminal --title "$1" -x bash -c 'echo "\$ $1"; eval "$1"; echo; read -rp "Press Enter to close"' bash "$1"

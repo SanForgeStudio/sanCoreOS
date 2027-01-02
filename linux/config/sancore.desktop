@@ -1,0 +1,5 @@
+[Desktop Entry]
+Type=Application
+Name=sanCore
+Comment=The red desktop that you can change while it runs
+Exec=/usr/bin/sancore-session

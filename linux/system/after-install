@@ -1,0 +1,26 @@
+#!/bin/bash
+# Copyright 2025 sanCore, SanForge Studio
+# Created By: Sander Kerkhoff
+#
+# Runs inside the new system at the end of installing: removes what only a USB stick needs, and makes the disk start.
+# Everything it needs is in /usr/share/sancore/debs, so installing works without the internet.
+set -e
+export DEBIAN_FRONTEND=noninteractive LC_ALL=C.UTF-8
+dpkg --purge live-config-systemd live-config live-boot-initramfs-tools live-boot
+rm -f /usr/share/applications/sancore-install.desktop /usr/share/applications/calamares*.desktop /etc/lightdm/lightdm.conf.d/*live* /etc/sudoers.d/live
+if [ -d /sys/firmware/efi/efivars ]; then
+    dpkg -i /usr/share/sancore/debs/grub-efi-amd64_*.deb
+    grub-install --target=x86_64-efi --efi-directory=/boot/efi --bootloader-id=debian --recheck
+    grub-install --target=x86_64-efi --efi-directory=/boot/efi --removable
+else
+    # The disk that the root is on
+    device=$(findmnt -no SOURCE /)
+    while parent=$(lsblk -ndo PKNAME "$device") && [ -n "$parent" ]; do device=/dev/$parent; done
+    echo "grub-pc grub-pc/install_devices multiselect $device" | debconf-set-selections
+    dpkg -i /usr/share/sancore/debs/grub-pc_*.deb
+    grub-install --target=i386-pc --recheck "$device"
+fi
+sed -i 's/^GRUB_DISTRIBUTOR=.*/GRUB_DISTRIBUTOR=sanCore/; s/^#*GRUB_DISABLE_OS_PROBER=.*/GRUB_DISABLE_OS_PROBER=false/' /etc/default/grub
+grep -q '^GRUB_DISABLE_OS_PROBER' /etc/default/grub || echo 'GRUB_DISABLE_OS_PROBER=false' >> /etc/default/grub
+update-initramfs -u
+update-grub

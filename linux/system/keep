@@ -1,0 +1,38 @@
+#!/bin/bash
+# Copyright 2025 sanCore, SanForge Studio
+# Created By: Sander Kerkhoff
+#
+# Makes sanCore remember everything on the USB stick it started from. It uses the empty space behind
+# sanCore on that stick, and never touches another disk or a partition that is already there.
+set -e
+say() { echo "$*"; }
+fail() { say "$*"; exit 1; }
+
+[ -d /run/live/medium ] || fail "sanCore is installed on this PC, so it remembers everything already."
+[ -z "$(blkid -L persistence)" ] || fail "There is a place to remember things already. Restart to use it."
+source=$(findmnt -no SOURCE /run/live/medium)
+[ -b "$source" ] || fail "sanCore did not start from a stick."
+parent=$(lsblk -ndo PKNAME "$source")
+disk=/dev/${parent:-$(basename "$source")}
+[ "$(lsblk -ndo TYPE "$disk")" = disk ] || fail "sanCore started from a DVD or a virtual one. Nothing can be saved on that."
+[ "$(lsblk -ndo RO "$disk")" = 0 ] || fail "This stick is read-only."
+
+free=$(sgdisk -e -p "$disk" > /dev/null 2>&1; sfdisk --no-reread -F "$disk" -b 2> /dev/null | sed -n '1s/.*, \([0-9]*\) bytes.*/\1/p')
+[ "${free:-0}" -gt $((500 * 1024 * 1024)) ] || fail "There is less than 500 MB free on this stick. Use a larger one."
+before=$(lsblk -nro NAME "$disk")
+sgdisk -e "$disk" > /dev/null
+sgdisk -a 2048 -n 0:0:0 -t 0:8300 -c 0:persistence "$disk" > /dev/null
+number=$(sgdisk -p "$disk" | awk '$NF == "persistence" {print $1}')
+trap 'sgdisk -d "$number" "$disk" > /dev/null; echo "Nothing was changed."' ERR
+partx -a --nr "$number" "$disk" 2> /dev/null || partprobe "$disk" 2> /dev/null || true
+udevadm settle
+case $disk in *[0-9]) part=${disk}p$number ;; *) part=$disk$number ;; esac
+[ -b "$part" ] || fail "The new space does not show up. Restart, and try again."
+! grep -qx "$(basename "$part")" <<< "$before" || fail "This part of the stick was in use already. Nothing was changed in it."
+mkfs.ext4 -q -F -L persistence "$part"
+place=$(mktemp -d)
+mount "$part" "$place"
+echo "/ union" > "$place/persistence.conf"
+umount "$place"
+rmdir "$place"
+say "Done: $((free / 1000000000)) GB to remember things. From the next start on, everything you save, install or change stays on this stick."

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Emergency
+Icon=sancore-emergency
+Exec=sancore-open emergency
+Comment=Tools for when the power or the internet is gone
+Categories=Utility;
+StartupWMClass=sancore-emergency

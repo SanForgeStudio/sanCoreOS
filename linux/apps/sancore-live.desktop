@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Change sanCore
+Icon=sancore-live
+Exec=sancore-open live
+Comment=Change the desktop while it runs
+Categories=Development;
+StartupWMClass=sancore-live

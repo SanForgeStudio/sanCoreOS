@@ -1,0 +1,33 @@
+#!/bin/bash
+# Copyright 2025 sanCore, SanForge Studio
+# Created By: Sander Kerkhoff
+#
+# What starts after you sign in: the windows, the services behind them, and then the desktop.
+export XDG_CURRENT_DESKTOP=sanCore:XFCE XDG_MENU_PREFIX=xfce- QT_QPA_PLATFORMTHEME=gtk3
+mkdir -p ~/Models
+xdg-user-dirs-update
+xsetroot -solid '#2a0a10' -cursor_name left_ptr
+# Only turn the screen off when nobody is there. Without this it also gets covered in black, which stays there afterwards
+xset s noblank
+xset s noexpose
+# The screen of a virtual PC uses no power, and can stay black after it was off
+systemd-detect-virt -q && xset -dpms
+dbus-update-activation-environment --systemd DISPLAY XAUTHORITY XDG_CURRENT_DESKTOP
+helpers=()
+start() {
+    command -v "$1" > /dev/null || return
+    "$@" > /dev/null 2>&1 &
+    helpers+=($!)
+}
+start xfsettingsd --no-daemon
+start xfwm4
+start /usr/lib/x86_64-linux-gnu/xfce4/notifyd/xfce4-notifyd
+start /usr/libexec/polkit-mate-authentication-agent-1
+start blueman-applet
+# A stick that anyone can start has nothing to lock
+[ -d /run/live/medium ] || start light-locker --lock-on-suspend
+# The desktop itself. It ends when you sign out, and starts again when it stops for any other reason
+until /usr/bin/python3 /usr/lib/sancore/session.py >> "${XDG_RUNTIME_DIR:-/tmp}/sancore-session.log" 2>&1; do
+    sleep 1
+done
+kill "${helpers[@]}" 2> /dev/null

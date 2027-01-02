@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Internet
+Icon=web-browser
+Exec=chromium %U
+Comment=The browser
+Categories=Network;
+StartupWMClass=Chromium

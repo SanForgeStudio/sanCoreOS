@@ -6,3 +6,4 @@ output-*/
 # Visual Studio per-user state
 .vs/
 *.user
+output-linux/
