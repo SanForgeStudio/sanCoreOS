@@ -1,0 +1,30 @@
+---
+componentName:   sancore
+welcomeStyleCalamares: false
+welcomeExpandingLogo: true
+windowExpanding: normal
+windowSize: 860px,600px
+windowPlacement: center
+strings:
+    productName:         sanCore
+    shortProductName:    sanCore
+    version:             1.0
+    shortVersion:        1.0
+    versionedName:       sanCore 1.0 Linux edition
+    shortVersionedName:  sanCore 1.0
+    bootloaderEntryName: debian
+    productUrl:          https://github.com/SanForgeStudio/sanCoreOS
+    supportUrl:          https://github.com/SanForgeStudio/sanCoreOS/issues
+sidebar: widget
+navigation: widget
+images:
+    productLogo:         "logo.png"
+    productIcon:         "logo.png"
+    productWelcome:      "logo.png"
+slideshow:               [ "logo.png" ]
+style:
+   SidebarBackground:    "#3a0d14"
+   SidebarText:          "#ffffff"
+   SidebarTextCurrent:   "#ffffff"
+   SidebarBackgroundCurrent: "#c8242c"
+slideshowAPI: 1

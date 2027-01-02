@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Task Manager
+Icon=sancore-taskmanager
+Exec=sancore-open taskmanager
+Comment=What runs on this PC
+Categories=System;
+StartupWMClass=sancore-taskmanager

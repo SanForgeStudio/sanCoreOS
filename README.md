@@ -10,6 +10,18 @@
 <b>sanCore</b> is a lightweight Operating System built on the COSMOS framework made using C#. Designed for simplicity, speed, and modularity, sanCore can run directly on real hardware, with a desktop you use with the mouse and the original command line one click away. It’s an ever-growing system, continually expanding with new features and tools to empower users with full control.<br/>
 
 
+## Two editions
+
+| | sanCore | sanCore, Linux edition |
+| --- | --- | --- |
+| Kernel | Our own, made with Cosmos | Linux, with Debian 13 |
+| For | Learning and full control of every line | Every day, games and emergencies |
+| Games, Blender, Wi-Fi, Bluetooth | No | Yes |
+| Change the desktop while it runs | No | Yes, by hand or with the AI on your PC |
+| Read more | This page | [Linux edition](docs/LINUX.md) |
+
+Both have the same red desktop. The rest of this page is about the edition on our own kernel.
+
 ## Features
 
 Here are a bunch of features that currently reside in sanCore, sanCore is still a simple yet fun system.

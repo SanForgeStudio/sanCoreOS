@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Surveillance
+Icon=sancore-surveillance
+Exec=sancore-open surveillance
+Comment=Public webcams near you and your own cameras
+Categories=Network;
+StartupWMClass=sancore-surveillance

@@ -1,0 +1,8 @@
+#!/bin/sh
+# Copyright 2025 sanCore, SanForge Studio
+# Created By: Sander Kerkhoff
+# Opens a part of the desktop, for example: sancore-open taskmanager. "sancore-open menu" opens the start menu.
+if [ "$1" = menu ]; then
+    exec pkill -USR1 -u "$(id -u)" -f "$HOME/sanCore/taskbar.py"
+fi
+exec /usr/bin/python3 "$HOME/sanCore/$1.py"

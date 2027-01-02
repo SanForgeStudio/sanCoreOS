@@ -1,0 +1,37 @@
+# What goes in the Linux edition. One or more packages of Debian per line.
+
+# Start from a stick, and the base
+linux-image-amd64 live-boot live-config live-config-systemd user-setup systemd-sysv systemd-timesyncd dbus-user-session libpam-systemd
+sudo locales tzdata keyboard-configuration console-setup ca-certificates curl gnupg apt-utils debconf-utils
+pciutils usbutils git less nano bash-completion procps psmisc unzip zip p7zip-full file fdisk gdisk parted zstd
+
+# Firmware: most Wi-Fi, Bluetooth and graphics chips do nothing without it
+firmware-linux-free firmware-misc-nonfree firmware-amd-graphics firmware-intel-graphics firmware-nvidia-graphics firmware-iwlwifi
+firmware-realtek firmware-atheros firmware-brcm80211 firmware-mediatek firmware-sof-signed intel-microcode amd64-microcode
+
+# Screen, windows and sign-in
+xserver-xorg-core xserver-xorg-input-libinput xserver-xorg-video-vesa xserver-xorg-video-fbdev x11-xserver-utils x11-utils xinit xauth
+mate-polkit pkexec lightdm lightdm-gtk-greeter light-locker xfwm4 xfconf xfce4-settings xfce4-notifyd xfce4-terminal xfce4-screenshooter
+thunar thunar-volman thunar-archive-plugin xarchiver gvfs gvfs-backends gvfs-fuse tumbler mousepad ristretto xdg-user-dirs xdg-utils libnotify-bin
+papirus-icon-theme adwaita-icon-theme gnome-themes-extra fonts-inter fonts-dejavu-core fonts-noto-color-emoji fonts-noto-cjk
+
+# The desktop of sanCore and its local AI
+python3 python3-gi python3-gi-cairo python3-cairo python3-psutil gir1.2-gtk-3.0 gir1.2-wnck-3.0 gir1.2-gtksource-4 gir1.2-webkit2-4.1
+libjs-leaflet librsvg2-common python3-numpy python3-diskcache python3-jinja2 python3-typing-extensions
+
+# Network, Bluetooth, sound and power
+network-manager network-manager-gnome wpasupplicant dnsmasq-base iw modemmanager bluez blueman
+pipewire-audio wireplumber pavucontrol gstreamer1.0-plugins-good gstreamer1.0-plugins-bad gstreamer1.0-libav
+power-profiles-daemon upower brightnessctl redshift
+
+# 3D: Vulkan and OpenGL for AMD, Intel and NVIDIA (open driver)
+mesa-vulkan-drivers libgl1-mesa-dri libglx-mesa0 libegl-mesa0 mesa-va-drivers vulkan-tools mesa-utils
+
+# Programs that are ready to use
+chromium mpv blender python3-venv python3-pip lua5.4 luajit flatpak
+
+# Emergency and repair
+gparted gnome-disk-utility testdisk gddrescue smartmontools ntfs-3g exfatprogs dosfstools e2fsprogs btrfs-progs cryptsetup
+
+# Installing on a PC
+calamares os-prober calamares-settings-debian rsync squashfs-tools grub-pc-bin grub-efi-amd64-bin grub-efi-amd64-signed shim-signed grub2-common efibootmgr

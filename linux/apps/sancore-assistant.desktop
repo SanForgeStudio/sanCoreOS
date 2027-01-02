@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Assistant
+Icon=sancore-assistant
+Exec=sancore-open assistant
+Comment=AI on this PC, without the internet
+Categories=Utility;
+StartupWMClass=sancore-assistant

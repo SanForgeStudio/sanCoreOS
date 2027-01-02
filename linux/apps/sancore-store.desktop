@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=App Store
+Icon=sancore-store
+Exec=sancore-open store
+Comment=Install and remove apps
+Categories=System;
+StartupWMClass=sancore-store

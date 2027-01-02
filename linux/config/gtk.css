@@ -1,0 +1,6 @@
+/* The red of sanCore in all other apps. */
+@define-color theme_selected_bg_color #c8242c;
+@define-color accent_color #ea4650;
+selection, *:selected { background-color: #c8242c; color: white; }
+switch:checked, check:checked, radio:checked, progressbar progress, scale highlight { background-image: none; background-color: #c8242c; border-color: #8e1019; }
+button.suggested-action { background-image: linear-gradient(to bottom, #ea4650, #a3161f); border-color: #8e1019; color: white; }

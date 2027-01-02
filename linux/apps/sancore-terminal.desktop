@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Terminal
+Icon=utilities-terminal
+Exec=xfce4-terminal
+Comment=Type commands
+Categories=System;
+StartupWMClass=xfce4-terminal

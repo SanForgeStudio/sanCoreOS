@@ -1,0 +1,9 @@
+#!/bin/sh
+# Copyright 2025 sanCore, SanForge Studio
+# Created By: Sander Kerkhoff
+# sancore-power logout, reboot or poweroff
+case "$1" in
+    logout) kill "$(cat "$XDG_RUNTIME_DIR/sancore/session.pid")" ;;
+    reboot | poweroff | suspend) systemctl "$1" ;;
+    *) echo "Use: sancore-power logout, reboot, poweroff or suspend"; exit 2 ;;
+esac

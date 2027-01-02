@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Install sanCore
+Icon=sancore-install
+Exec=pkexec calamares
+Comment=Put sanCore on this PC
+Categories=System;
