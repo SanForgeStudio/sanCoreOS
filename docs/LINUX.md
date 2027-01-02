@@ -4,6 +4,8 @@ The same red sanCore, on the open Linux kernel. Because Linux has drivers for ne
 
 It is built on Debian 13, which is made by volunteers and not by a company.
 
+![Task Manager in the Linux edition](linux.png)
+
 ## Start it
 
 1. Write `sanCore-linux.iso` to a USB stick of 8 GB or more, for example with [balenaEtcher](https://etcher.balena.io) or `dd`. This erases the stick.

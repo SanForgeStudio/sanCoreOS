@@ -2,6 +2,7 @@
 Type=Application
 Name=Install sanCore
 Icon=sancore-install
-Exec=pkexec calamares
+# pkexec refuses to work when what started it is already gone, so a shell waits for it
+Exec=sh -c "pkexec calamares; true"
 Comment=Put sanCore on this PC
 Categories=System;

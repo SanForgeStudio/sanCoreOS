@@ -103,8 +103,13 @@ def set_list(key, values):
     file.save_to_file(str(SETTINGS))
 
 
+# Apps that do the same as an app of sanCore
+DOUBLE = ("thunar.desktop", "xfce4-file-manager.desktop", "xfce4-terminal.desktop", "xfce4-terminal-emulator.desktop",
+          "xfce4-web-browser.desktop", "xfce4-mail-reader.desktop", "calamares-install-debian.desktop")
+
+
 def all_apps():
-    apps = [app for app in Gio.AppInfo.get_all() if app.should_show()]
+    apps = [app for app in Gio.AppInfo.get_all() if app.should_show() and app.get_id() not in DOUBLE]
     return sorted(apps, key=lambda app: app.get_display_name().lower())
 
 

@@ -114,6 +114,9 @@ class StartMenu(Popup):
             child.destroy()
 
         def fits(app):
+            # The many small settings windows are behind Settings, and come up in a search
+            if not words and "Settings" in (app.get_categories() or "").split(";") and app.get_id() != "blueman-manager.desktop":
+                return False
             text = " ".join(filter(None, [app.get_display_name(), app.get_description(), app.get_id()])).lower()
             return all(word in text for word in words)
 
@@ -442,7 +445,7 @@ class Taskbar(Gtk.Window):
     def update_state(self):
         def read():
             online = ask(["nmcli", "-t", "-f", "TYPE,STATE", "device"])
-            kind = "network-wireless" if "wifi:connected" in online else "network-wired" if "ethernet:connected" in online else "network-offline"
+            kind = "network-wireless" if "wifi:connected" in online else "nm-device-wired" if "ethernet:connected" in online else "network-offline"
             volume = ask(["wpctl", "get-volume", "@DEFAULT_AUDIO_SINK@"])
             icons = [kind]
             if "Powered: yes" in ask(["bluetoothctl", "show"]):

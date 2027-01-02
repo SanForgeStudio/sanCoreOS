@@ -25,7 +25,8 @@ HOME = Path(os.environ.get("SANCORE_HOME", Path.home() / "sanCore"))
 RUNTIME = Path(os.environ.get("XDG_RUNTIME_DIR", "/tmp")) / "sancore"
 PARTS = ["desktop", "taskbar"]  # the ones that always run. Apps start when you open them.
 SHARED = {"common.py", "style.css"}
-START_SECONDS = 15
+# An old PC can need long. A part that stops with an error does not wait for this
+START_SECONDS = 45
 MOST_CRASHES = 3
 CRASH_SECONDS = 60
 

@@ -34,4 +34,4 @@ chromium mpv blender python3-venv python3-pip lua5.4 luajit flatpak
 gparted gnome-disk-utility testdisk gddrescue smartmontools ntfs-3g exfatprogs dosfstools e2fsprogs btrfs-progs cryptsetup
 
 # Installing on a PC
-calamares os-prober calamares-settings-debian rsync squashfs-tools grub-pc-bin grub-efi-amd64-bin grub-efi-amd64-signed shim-signed grub2-common efibootmgr
+calamares os-prober calamares-settings-debian rsync squashfs-tools grub-pc-bin grub-efi-amd64-bin grub-efi-amd64-signed shim-signed grub2-common ucf efibootmgr

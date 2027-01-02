@@ -6,8 +6,8 @@
 # Everything it needs is in /usr/share/sancore/debs, so installing works without the internet.
 set -e
 export DEBIAN_FRONTEND=noninteractive LC_ALL=C.UTF-8
-apt-get -y purge live-boot live-boot-initramfs-tools live-config live-config-systemd
-rm -f /usr/share/applications/sancore-install.desktop /etc/lightdm/lightdm.conf.d/*live* /etc/sudoers.d/live
+dpkg --purge live-config-systemd live-config live-boot-initramfs-tools live-boot
+rm -f /usr/share/applications/sancore-install.desktop /usr/share/applications/calamares*.desktop /etc/lightdm/lightdm.conf.d/*live* /etc/sudoers.d/live
 if [ -d /sys/firmware/efi/efivars ]; then
     dpkg -i /usr/share/sancore/debs/grub-efi-amd64_*.deb
     grub-install --target=x86_64-efi --efi-directory=/boot/efi --bootloader-id=debian --recheck
